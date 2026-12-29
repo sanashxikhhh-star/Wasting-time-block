@@ -1,0 +1,2946 @@
+```html
+<!DOCTYPE html>
+<html lang="en" data-theme="cream">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Focus OS — Minimalist Digital Wellbeing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =================================================================
+       THEME TOKENS — E-INK PAPER PLANNER AESTHETIC
+       ================================================================= */
+    :root,
+    [data-theme="cream"] {
+      --bg: #F6F4EF;
+      --surface: #FCFBF8;
+      --inset: #EFECE5;
+      --border: #E2DDD3;
+      --ink: #141414;
+      --ink-inv: #FCFBF8;
+      --muted: #6E6A63;
+      --accent: #8A5E3B;
+      --accent-soft: #EDE3D8;
+      --sleep-bar: #141414;
+      --phone-bar: #8A5E3B;
+      --awake-bar: #E7E2D8;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111111;
+      --surface: #1A1A1A;
+      --inset: #232323;
+      --border: #2C2C2C;
+      --ink: #F2EFE9;
+      --ink-inv: #111111;
+      --muted: #A09A90;
+      --accent: #B07D52;
+      --accent-soft: #2B231C;
+      --sleep-bar: #F2EFE9;
+      --phone-bar: #B07D52;
+      --awake-bar: #2B2B2B;
+    }
+
+    [data-theme="brown"] {
+      --bg: #EDE3D4;
+      --surface: #F6EFE4;
+      --inset: #E4D7C5;
+      --border: #D5C5B0;
+      --ink: #261E18;
+      --ink-inv: #F6EFE4;
+      --muted: #6F5F50;
+      --accent: #7A4F2C;
+      --accent-soft: #DFD0BC;
+      --sleep-bar: #261E18;
+      --phone-bar: #7A4F2C;
+      --awake-bar: #DDD0BC;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Full-Page Greyscale Mode during 10m Emergency Auto-Resume Pause */
+    #appShell.greyscale-pause {
+      filter: grayscale(100%);
+    }
+
+    /* Centered Mobile-First App Shell */
+    #appShell {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      padding-bottom: 84px;
+      position: relative;
+    }
+
+    /* Hairline Paper Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+    }
+
+    .card-inset {
+      background: var(--inset);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .muted { color: var(--muted); }
+    .accent { color: var(--accent); }
+
+    /* Layout Helpers */
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .stack-xs { display: flex; flex-direction: column; gap: 5px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row-start { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .flex-1 { flex: 1; min-width: 0; }
+    .shrink-0 { flex-shrink: 0; }
+    .hidden { display: none !important; }
+    .text-center { text-align: center; }
+    .w-full { width: 100%; }
+
+    /* Dividers inside Cards */
+    .divide-list > * + * {
+      border-top: 1px solid var(--border);
+      padding-top: 11px;
+      margin-top: 11px;
+    }
+
+    /* Buttons & Pills */
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--ink-inv);
+      border: 1px solid var(--ink);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn-primary:active { transform: scale(0.985); }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.1s ease;
+    }
+    .btn-outline:active { transform: scale(0.98); }
+
+    .btn-accent {
+      background: var(--surface);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .pill.active {
+      background: var(--ink);
+      color: var(--ink-inv);
+      border-color: var(--ink);
+    }
+    .pill.accent-pill {
+      background: var(--accent);
+      color: #FCFBF8;
+      border-color: var(--accent);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--inset);
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10px;
+      color: var(--ink);
+    }
+
+    /* Minimalist Toggle Switch */
+    .toggle {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--inset);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .toggle.on {
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+    .toggle.on::after {
+      transform: translateX(18px);
+      background: var(--ink-inv);
+    }
+    .toggle.locked { opacity: 0.55; }
+
+    /* Progress Bars */
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--awake-bar);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--ink);
+      transition: width 0.35s ease;
+    }
+
+    /* Top Bar & Bottom Nav */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .top-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 4px 7px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .top-chip.solid {
+      background: var(--ink);
+      color: var(--ink-inv);
+      border-color: var(--ink);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      z-index: 45;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      flex: 1;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .nav-btn.active {
+      background: var(--ink);
+      color: var(--ink-inv);
+      border-color: var(--ink);
+    }
+
+    /* Greyscale Pause Banner */
+    #pauseBanner {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--ink);
+      color: var(--ink-inv);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    /* Inputs */
+    input[type="text"],
+    input[type="number"],
+    input[type="time"],
+    select {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--ink); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(17, 17, 17, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 10px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 420px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    /* Fullscreen Overlay */
+    .fullscreen-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 85;
+      background: var(--bg);
+      color: var(--ink);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .fullscreen-overlay.open { display: flex; }
+
+    .breath-ring {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 2s ease-in-out;
+    }
+
+    /* Draggable Floating Live Timer Pill */
+    #floatingTimerPill {
+      position: fixed;
+      top: 56px;
+      right: 12px;
+      z-index: 60;
+      background: var(--ink);
+      color: var(--ink-inv);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    /* Toast */
+    #toastBox {
+      position: fixed;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      z-index: 95;
+      background: var(--ink);
+      color: var(--ink-inv);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    #toastBox.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .main-pad { padding: 14px; }
+  </style>
+</head>
+<body>
+  <!-- Draggable Floating Live Timer -->
+  <div id="floatingTimerPill" title="Drag to reposition">
+    <span style="width:6px;height:6px;border-radius:50%;background:#D97706;display:inline-block;"></span>
+    <span id="floatingTimerText">APP 00:00</span>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox"></div>
+
+  <!-- Main App Shell (Greyscale applies here during 10m Emergency Pause) -->
+  <div id="appShell">
+    <!-- Greyscale Pause Top Banner -->
+    <div id="pauseBanner" class="hidden">
+      <span>GREYSCALE PAUSE · <span id="pauseBannerTimer">10:00</span> LEFT · AUTO-RESUMES AT 00:00</span>
+      <button onclick="endAutoResumeEarly()" style="border:1px solid var(--ink-inv);border-radius:6px;padding:3px 7px;font-size:10px;font-weight:700;color:var(--ink-inv);">Re-Lock</button>
+    </div>
+
+    <!-- ===============================================================
+         PERSISTENT TOP BAR
+         =============================================================== -->
+    <header class="top-bar">
+      <div class="row" style="gap:6px;min-width:0;">
+        <span style="width:6px;height:6px;border-radius:50%;background:var(--ink);flex-shrink:0;"></span>
+        <span id="liveDateTime" class="mono" style="font-size:10.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Fri, 25 Dec · 04:15 AM</span>
+      </div>
+      <div class="row shrink-0" style="gap:4px;">
+        <span id="topAwakePct" class="mono" style="font-size:10.5px;font-weight:700;">⌛ 0%</span>
+        <button onclick="cycleTheme()" id="themePill" class="top-chip" title="Cycle Theme">Cream</button>
+        <button onclick="openModal('stuckModal')" class="top-chip">Stuck</button>
+        <button onclick="openModal('modeModal')" id="topModePill" class="top-chip solid">Normal</button>
+        <button onclick="openModal('settingsModal')" class="top-chip" title="Permissions & Anti-Bypass">⚙</button>
+      </div>
+    </header>
+
+    <!-- ===============================================================
+         TAB 1: HOME PAGE (ALL 11 BLOCKS IN EXACT ORDER)
+         =============================================================== -->
+    <main id="tab-home" class="main-pad stack">
+      <!-- 1. SCREEN TIME TODAY CARD (Automatic) -->
+      <section class="card stack-sm">
+        <div class="row-start">
+          <div>
+            <div class="eyebrow">Screen Time Today</div>
+            <div class="row" style="align-items:baseline;margin-top:2px;">
+              <span id="homeScreenTimeTotal" style="font-size:24px;font-weight:700;letter-spacing:-0.02em;">2h 48m</span>
+              <span id="homeUsageSplit" class="mono muted" style="font-size:10.5px;">App 1h 58m · Web 50m</span>
+            </div>
+          </div>
+          <span class="tag">● Auto</span>
+        </div>
+        <div id="hourlyChart" style="height:64px;display:flex;align-items:flex-end;gap:3px;padding-top:6px;"></div>
+        <div class="row-between mono muted" style="font-size:9.5px;">
+          <span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>11p</span>
+        </div>
+      </section>
+
+      <!-- 2. AWAKE HOURS PROGRESS BAR CARD -->
+      <section class="card stack-sm">
+        <div class="row-between">
+          <span id="awakePctLabel" class="mono" style="font-size:12px;font-weight:700;">⌛ 0%</span>
+          <div class="row" style="gap:8px;">
+            <span id="awakeLeftLabel" class="mono muted" style="font-size:11px;">16h 0m left</span>
+            <button onclick="openModal('editAwakeModal')" class="btn-outline mono" style="padding:3px 7px;font-size:10px;">Edit</button>
+          </div>
+        </div>
+        <div class="bar-track">
+          <div id="awakeProgressBar" class="bar-fill" style="width:0%;"></div>
+        </div>
+      </section>
+
+      <!-- 3. 24-HOUR DAY SPLIT BAR CARD -->
+      <section class="card stack-sm">
+        <div class="row-between">
+          <span class="eyebrow">24-Hour Day Split</span>
+          <span class="mono muted" style="font-size:10px;">Sleep · Mobile · Awake</span>
+        </div>
+        <div style="width:100%;height:12px;border-radius:999px;overflow:hidden;display:flex;background:var(--awake-bar);">
+          <div id="barSleepSeg" style="height:100%;background:var(--sleep-bar);width:33.3%;"></div>
+          <div id="barPhoneSeg" style="height:100%;background:var(--phone-bar);width:11.7%;"></div>
+          <div id="barAwakeSeg" style="height:100%;background:var(--awake-bar);width:55%;"></div>
+        </div>
+        <div class="row-between mono muted" style="font-size:10px;">
+          <span class="row" style="gap:4px;"><span style="width:8px;height:8px;border-radius:50%;background:var(--sleep-bar);display:inline-block;"></span><span id="legendSleep">8h Sleep</span></span>
+          <span class="row" style="gap:4px;"><span style="width:8px;height:8px;border-radius:50%;background:var(--phone-bar);display:inline-block;"></span><span id="legendPhone">2.8h Mobile</span></span>
+          <span class="row" style="gap:4px;"><span style="width:8px;height:8px;border-radius:50%;background:var(--awake-bar);border:1px solid var(--border);display:inline-block;"></span><span id="legendAwake">13.2h Awake</span></span>
+        </div>
+      </section>
+
+      <!-- 4. WEEKLY / MONTHLY / YEARLY MINI BARS ROW -->
+      <section class="grid-3">
+        <div class="card" style="padding:10px;">
+          <div class="eyebrow">WEEK</div>
+          <div id="weekPctText" class="mono" style="font-size:14px;font-weight:700;margin:3px 0 6px;">0%</div>
+          <div class="bar-track" style="height:5px;"><div id="weekBar" class="bar-fill" style="width:0%;"></div></div>
+        </div>
+        <div class="card" style="padding:10px;">
+          <div class="eyebrow">MONTH</div>
+          <div id="monthPctText" class="mono" style="font-size:14px;font-weight:700;margin:3px 0 6px;">0%</div>
+          <div class="bar-track" style="height:5px;"><div id="monthBar" class="bar-fill" style="width:0%;background:var(--accent);"></div></div>
+        </div>
+        <div class="card" style="padding:10px;">
+          <div class="eyebrow">YEAR</div>
+          <div id="yearPctText" class="mono" style="font-size:14px;font-weight:700;margin:3px 0 6px;">0%</div>
+          <div class="bar-track" style="height:5px;"><div id="yearBar" class="bar-fill" style="width:0%;"></div></div>
+        </div>
+      </section>
+
+      <!-- 5. NIGHT SETUP LOCK & EMERGENCY PAUSE CARD -->
+      <section class="card stack-sm">
+        <div class="row-between">
+          <div>
+            <div class="eyebrow">Night Setup Window · 10 PM – 12 AM</div>
+            <div id="nightLockStatusText" style="font-size:13px;font-weight:700;margin-top:2px;">🔒 LOCKED · Night Setup 10 PM – 12 AM</div>
+          </div>
+          <button onclick="openAutoResumePause()" class="btn-accent mono shrink-0">⏸ Pause</button>
+        </div>
+        <div class="stack-xs">
+          <div class="row-between mono" style="font-size:10.5px;">
+            <span id="nightLockSubLabel" class="muted">Unlocks at 10:00 PM</span>
+            <span id="nightLockCountdown" style="font-weight:700;">17h 45m left</span>
+          </div>
+          <div class="bar-track">
+            <div id="nightLockBar" class="bar-fill" style="width:0%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. BIG "LOCK / FOCUS NOW" CARD -->
+      <section class="card stack-sm">
+        <div class="row-between">
+          <span class="eyebrow">Instant Deep Focus</span>
+          <button onclick="toggleOfflineFocus()" id="offlineFocusPill" class="pill mono">✈ Offline: OFF</button>
+        </div>
+
+        <div id="focusIdleBox" class="stack-sm">
+          <div class="grid-3">
+            <button onclick="selectFocusMin(15)" class="pill focus-min-btn" data-min="15">15m</button>
+            <button onclick="selectFocusMin(30)" class="pill focus-min-btn active" data-min="30">30m</button>
+            <button onclick="selectFocusMin(60)" class="pill focus-min-btn" data-min="60">60m</button>
+          </div>
+          <button onclick="startQuickFocus()" class="btn-primary w-full" style="padding:12px;">
+            <span>Lock / Focus Now</span>
+            <span id="focusMinLabel" class="mono" style="font-size:11.5px;opacity:0.8;">30m</span>
+          </button>
+        </div>
+
+        <div id="focusActiveBox" class="card-inset stack-sm text-center hidden">
+          <div class="eyebrow">Focus Lock Active</div>
+          <div id="focusActiveTimer" class="mono" style="font-size:26px;font-weight:700;">30:00</div>
+          <div class="row">
+            <button onclick="openAutoResumePause()" class="btn-accent flex-1 mono">⏸ Emergency Pause</button>
+            <button onclick="stopQuickFocus()" id="stopQuickFocusBtn" class="btn-primary" style="padding:8px 14px;">End</button>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:9px;">
+          <div class="eyebrow" style="margin-bottom:6px;">Quick Action Blocks</div>
+          <div id="homeQuickActionPills" class="wrap"></div>
+        </div>
+      </section>
+
+      <!-- 7. TWO SIDE-BY-SIDE CARDS: 5m FREEZE RESET & TODAY'S 1 PHYSICAL STEP -->
+      <section class="grid-2">
+        <button onclick="startFreezeReset()" class="card" style="text-align:left;display:flex;flex-direction:column;justify-content:space-between;min-height:92px;">
+          <div class="row-between w-full">
+            <span class="eyebrow">Reset</span>
+            <span class="mono" style="font-size:11px;font-weight:600;">❄ 5m</span>
+          </div>
+          <div>
+            <div style="font-size:13px;font-weight:700;">5m Freeze Reset</div>
+            <div class="muted" style="font-size:11px;margin-top:2px;">Somatic breathing reset</div>
+          </div>
+        </button>
+
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;min-height:92px;">
+          <div class="row-between">
+            <span id="physicalStepCounter" class="eyebrow">Step 1/3</span>
+            <button onclick="openModal('physicalStepsModal')" class="mono muted" style="font-size:10px;text-decoration:underline;">Edit</button>
+          </div>
+          <div class="row-between" style="margin-top:6px;">
+            <span id="physicalStepText" style="font-size:12px;font-weight:600;line-height:1.3;">Walk 10 min without phone</span>
+            <button onclick="completePhysicalStep()" id="physicalStepCircle" style="width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;" title="Complete & next"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. ACTIVE BLOCK STATUS CARD -->
+      <section class="card row-between">
+        <div>
+          <div class="eyebrow">Active Block Status</div>
+          <div id="activeStatusSummary" style="font-size:13px;font-weight:700;margin-top:2px;">Normal Mode · 6 shields active</div>
+        </div>
+        <span id="activeStatusBadge" class="tag">🔒 22h Lock</span>
+      </section>
+
+      <!-- 9. SECTION 1 / SHORT-FORM SHIELD (PERMANENTLY VISIBLE) -->
+      <section class="stack-xs">
+        <div class="row-between" style="padding:0 2px;">
+          <span class="eyebrow">Section 1 / Short-Form Shield</span>
+          <span class="tag">10 PM–12 AM Setup</span>
+        </div>
+        <div class="card divide-list" id="section1Container"></div>
+      </section>
+
+      <!-- 10. SECTION 2 / APP LIMITS (PERMANENTLY VISIBLE) -->
+      <section class="stack-xs">
+        <div class="row-between" style="padding:0 2px;">
+          <span class="eyebrow">Section 2 / App Limits</span>
+        </div>
+        <div class="card divide-list" id="section2Container"></div>
+      </section>
+
+      <!-- 11. SECTION 3 / AUTO SCHEDULES (CIRCADIAN) (PERMANENTLY VISIBLE) -->
+      <section class="stack-xs">
+        <div class="row-between" style="padding:0 2px;">
+          <span class="eyebrow">Section 3 / Auto Schedules (Circadian)</span>
+          <span class="tag">10 PM–12 AM Setup</span>
+        </div>
+        <div class="card stack-sm">
+          <div class="card-inset muted" style="font-size:11px;line-height:1.45;">
+            Automatically blocks cheap dopamine (Reels, Shorts, watch sites, shopping, YouTube long videos — offline downloads &amp; utilities stay open).
+          </div>
+          <div id="section3Container" class="stack-sm"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===============================================================
+         TAB 2: INSIGHT PAGE
+         =============================================================== -->
+    <main id="tab-insight" class="main-pad stack hidden">
+      <!-- 1. SCREEN TIME DEEP DIVE CARD -->
+      <section class="card stack-sm" id="insightSwipeCard">
+        <div class="row-start">
+          <div onclick="toggleInsightMode()" style="cursor:pointer;">
+            <div class="eyebrow">Screen Time Deep Dive</div>
+            <div id="insightTotalBig" style="font-size:24px;font-weight:700;margin-top:2px;">2h 48m</div>
+          </div>
+          <div class="row" style="gap:4px;">
+            <button onclick="setInsightMode('daily')" id="insightBtnDaily" class="pill active">Daily</button>
+            <button onclick="setInsightMode('weekly')" id="insightBtnWeekly" class="pill">Weekly</button>
+          </div>
+        </div>
+
+        <!-- DAILY VIEW -->
+        <div id="insightDailyView" class="stack-sm">
+          <div>
+            <div class="row-between mono" style="font-size:10.5px;margin-bottom:5px;">
+              <span id="insightDailyAppText">App Open: 1h 58m (70%)</span>
+              <span id="insightDailyWebText" class="accent">Browsing: 50m (30%)</span>
+            </div>
+            <div style="height:10px;border-radius:999px;overflow:hidden;display:flex;background:var(--awake-bar);">
+              <div id="insightDailyAppBar" style="height:100%;background:var(--ink);width:70%;"></div>
+              <div id="insightDailyWebBar" style="height:100%;background:var(--accent);width:30%;"></div>
+            </div>
+          </div>
+          <div id="insightHourlyChart" style="height:54px;display:flex;align-items:flex-end;gap:3px;"></div>
+          <div class="eyebrow" style="margin-top:2px;">Per-App &amp; Site Breakdown</div>
+          <div id="insightDailyBreakdown" class="divide-list"></div>
+        </div>
+
+        <!-- WEEKLY OVERALL VIEW -->
+        <div id="insightWeeklyView" class="stack-sm hidden">
+          <div class="card-inset row-between">
+            <button onclick="shiftWeek(1)" class="btn-outline mono">◀</button>
+            <div class="text-center">
+              <div id="weeklyLabel" class="mono" style="font-size:12px;font-weight:700;">This Week</div>
+              <div id="weeklyAvg" class="mono muted" style="font-size:10px;">Daily Avg: 3h 04m</div>
+            </div>
+            <button onclick="shiftWeek(-1)" class="btn-outline mono">▶</button>
+          </div>
+          <div id="weeklyBarChart" style="height:96px;display:flex;align-items:flex-end;gap:8px;padding:4px 2px 0;"></div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;" class="mono muted">
+            <span style="font-size:10px;">Mon</span><span style="font-size:10px;">Tue</span><span style="font-size:10px;">Wed</span><span style="font-size:10px;">Thu</span><span style="font-size:10px;">Fri</span><span style="font-size:10px;">Sat</span><span style="font-size:10px;">Sun</span>
+          </div>
+          <div class="row-between mono muted" style="font-size:10px;border-top:1px solid var(--border);padding-top:8px;">
+            <span id="weeklyAppWebSplit">App 14h 50m · Web 6h 38m</span>
+            <span>← Swipe weeks →</span>
+          </div>
+          <div class="eyebrow">Weekly Per-App &amp; Site Usage</div>
+          <div id="weeklyBreakdownList" class="divide-list"></div>
+        </div>
+      </section>
+
+      <!-- 2. NOTIFICATION BATCHING DIGEST CARD -->
+      <section class="card stack-sm">
+        <div class="row-between">
+          <div>
+            <div class="eyebrow">Notification Batching Digest</div>
+            <div class="muted" style="font-size:11.5px;margin-top:2px;">Normal delivery resumes at <span id="insightBatchResume" class="mono" style="color:var(--ink);font-weight:600;">7:00 PM</span></div>
+          </div>
+          <span class="tag">14 Held</span>
+        </div>
+        <div>
+          <div class="eyebrow" style="margin-bottom:5px;">Urgent Pass-Through</div>
+          <div id="insightUrgentList" class="wrap"></div>
+        </div>
+        <div class="card-inset stack-xs" style="font-size:11.5px;">
+          <div class="row-between"><span>Shopping &amp; Promo Alerts</span><span class="mono muted">6</span></div>
+          <div class="row-between"><span>Social Feed Recommendations</span><span class="mono muted">5</span></div>
+          <div class="row-between"><span>News &amp; Digest Alerts</span><span class="mono muted">3</span></div>
+        </div>
+      </section>
+
+      <!-- 3. TIME-LEAK & URGE LOG CARD -->
+      <section class="card stack-sm">
+        <div class="row-between">
+          <div class="eyebrow">Time-Leak &amp; Urge Log</div>
+          <span id="urgeTotalCount" class="mono muted" style="font-size:10.5px;">3 logged</span>
+        </div>
+        <div id="urgeTriggerPills" class="wrap"></div>
+        <div id="urgeLogList" class="divide-list"></div>
+      </section>
+    </main>
+
+    <!-- ===============================================================
+         TAB 3: SESSION PAGE
+         =============================================================== -->
+    <main id="tab-session" class="main-pad stack hidden">
+      <!-- 1. POMODORO & TAKE-BREAK ENGINE -->
+      <section class="card stack-sm">
+        <div class="row-between">
+          <div class="eyebrow">Pomodoro &amp; Take-Break Engine</div>
+          <span id="pomoBadge" class="tag">Session #1 · Focus</span>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label class="eyebrow" style="display:block;margin-bottom:4px;">Focus (m)</label>
+            <input id="pomoFocusInput" type="number" min="5" max="120" value="25" class="w-full mono" />
+          </div>
+          <div>
+            <label class="eyebrow" style="display:block;margin-bottom:4px;">Break (m)</label>
+            <input id="pomoBreakInput" type="number" min="1" max="30" value="5" class="w-full mono" />
+          </div>
+          <div>
+            <label class="eyebrow" style="display:block;margin-bottom:4px;">Sessions</label>
+            <input id="pomoCountInput" type="number" min="1" max="12" value="4" class="w-full mono" />
+          </div>
+        </div>
+        <div class="row-between" style="font-size:12.5px;">
+          <span>No-Pause Lock</span>
+          <div id="togglePomoNoPause" onclick="togglePomoFlag('noPause')" class="toggle on"></div>
+        </div>
+        <div class="row-between" style="font-size:12.5px;">
+          <span>Block Notifications</span>
+          <div id="togglePomoBlockNotif" onclick="togglePomoFlag('blockNotif')" class="toggle on"></div>
+        </div>
+        <div class="card-inset stack-xs">
+          <div class="row-between">
+            <span class="eyebrow">Allowed Apps &amp; Websites</span>
+            <button onclick="openModal('pomoAllowedModal')" class="mono accent" style="font-size:10.5px;text-decoration:underline;">Edit All</button>
+          </div>
+          <div class="row">
+            <input id="pomoQuickAppInput" type="text" placeholder="Add allowed app..." class="flex-1" />
+            <button onclick="addPomoAllowedItem('app')" class="btn-outline mono">+ App</button>
+          </div>
+          <div id="pomoAllowedAppsWrap" class="wrap"></div>
+          <div class="row" style="margin-top:4px;">
+            <input id="pomoQuickSiteInput" type="text" placeholder="Add allowed website..." class="flex-1" />
+            <button onclick="addPomoAllowedItem('site')" class="btn-outline mono">+ Site</button>
+          </div>
+          <div id="pomoAllowedSitesWrap" class="wrap"></div>
+        </div>
+        <button onclick="startPomodoro()" class="btn-primary w-full">▶ Start Pomodoro Session</button>
+      </section>
+
+      <!-- 2. TIME-SLOT BLOCKER PROFILES -->
+      <section class="card stack-sm">
+        <div class="row-between">
+          <div>
+            <div class="eyebrow">Time-Slot Blocker Profiles</div>
+            <div class="muted" style="font-size:11px;">Add-Only during 22h lock</div>
+          </div>
+          <button onclick="openProfileModal(null)" class="btn-outline mono">+ Add Profile</button>
+        </div>
+        <div id="profilesList" class="stack-sm"></div>
+      </section>
+
+      <!-- 3. SESSION LIMIT WINDOWS -->
+      <section class="card stack-sm">
+        <div class="row-between">
+          <div>
+            <div class="eyebrow">Session Limit Windows</div>
+            <div class="muted" style="font-size:11px;">Fixed daily access windows (10 PM–12 AM edit)</div>
+          </div>
+          <button onclick="openWindowModal(null)" class="btn-outline mono">+ Window</button>
+        </div>
+        <div id="sessionWindowsList" class="stack-sm"></div>
+      </section>
+
+      <!-- 4. WEBSITE & KEYWORD BLOCKER -->
+      <section class="card stack-sm">
+        <div class="eyebrow">Website &amp; Keyword Blocker</div>
+        <div class="row">
+          <input id="newBlockInput" type="text" placeholder="e.g. amazon.in or shorts" class="flex-1" />
+          <select id="newBlockType" style="width:94px;">
+            <option value="site">Site</option>
+            <option value="keyword">Keyword</option>
+          </select>
+          <button onclick="addBlockedItem()" class="btn-primary" style="padding:8px 12px;">Add</button>
+        </div>
+        <div>
+          <div class="eyebrow" style="margin-bottom:5px;">Blocked Websites</div>
+          <div id="blockedSitesWrap" class="wrap"></div>
+        </div>
+        <div>
+          <div class="eyebrow" style="margin-bottom:5px;">Blocked Keywords</div>
+          <div id="blockedKeywordsWrap" class="wrap"></div>
+        </div>
+      </section>
+
+      <!-- 5. ALLOW-LIST ONLY MODE -->
+      <section class="card stack-sm">
+        <div class="row-between">
+          <div>
+            <div class="eyebrow">Allow-List Only Mode</div>
+            <div style="font-size:12.5px;font-weight:600;margin-top:2px;">Block Entire Phone Except Essentials</div>
+          </div>
+          <div id="toggleAllowListOnly" onclick="toggleAllowListOnly()" class="toggle"></div>
+        </div>
+        <div class="row">
+          <input id="allowAppInput" type="text" placeholder="Add allowed app..." class="flex-1" />
+          <button onclick="addAllowItem('app')" class="btn-outline mono">+ App</button>
+        </div>
+        <div class="row">
+          <input id="allowSiteInput" type="text" placeholder="Add allowed website..." class="flex-1" />
+          <button onclick="addAllowItem('site')" class="btn-outline mono">+ Site</button>
+        </div>
+        <div>
+          <div class="eyebrow" style="margin-bottom:5px;">Allowed Apps</div>
+          <div id="allowAppsWrap" class="wrap"></div>
+        </div>
+        <div>
+          <div class="eyebrow" style="margin-bottom:5px;">Allowed Websites</div>
+          <div id="allowSitesWrap" class="wrap"></div>
+        </div>
+      </section>
+
+      <!-- 6. NOTIFICATION BATCHING SETTINGS -->
+      <section class="card stack-sm">
+        <div class="row-between">
+          <div>
+            <div class="eyebrow">Notification Batching</div>
+            <div class="muted" style="font-size:11px;">Hold non-urgent alerts until resume time</div>
+          </div>
+          <div id="toggleBatching" onclick="toggleBatching()" class="toggle on"></div>
+        </div>
+        <div class="row-between">
+          <span style="font-size:12px;">Normal notifications resume after</span>
+          <input id="batchTimeInput" type="time" value="19:00" onchange="updateBatchTime(this.value)" class="mono" />
+        </div>
+        <div class="row">
+          <input id="urgentAppInput" type="text" placeholder="Add always-allowed app..." class="flex-1" />
+          <button onclick="addUrgentApp()" class="btn-outline mono">+ App</button>
+        </div>
+        <div id="urgentAppsWrap" class="wrap"></div>
+      </section>
+
+      <!-- 7. QUICK ACTION BLOCK -->
+      <section class="card stack-sm">
+        <div class="eyebrow">Quick Action Block</div>
+        <div class="row">
+          <input id="sessionQuickBlockInput" type="text" placeholder="Add custom quick block..." class="flex-1" />
+          <button onclick="addCustomQuickAction()" class="btn-outline mono">+ Add</button>
+        </div>
+        <div id="sessionQuickActionWrap" class="wrap"></div>
+      </section>
+    </main>
+
+    <!-- ===============================================================
+         PERSISTENT BOTTOM NAVIGATION BAR (3 TABS)
+         =============================================================== -->
+    <nav class="bottom-nav">
+      <button onclick="switchTab('home')" id="nav-home" class="nav-btn active">Home</button>
+      <button onclick="switchTab('insight')" id="nav-insight" class="nav-btn">Insight</button>
+      <button onclick="switchTab('session')" id="nav-session" class="nav-btn">Session</button>
+    </nav>
+  </div>
+
+  <!-- =================================================================
+       MODALS
+       ================================================================= -->
+
+  <!-- STUCK RESCUE MODAL -->
+  <div id="stuckModal" class="modal-backdrop" onclick="backdropClose(event,'stuckModal')">
+    <div class="modal-sheet stack-sm">
+      <div class="row-between">
+        <div>
+          <div class="eyebrow">Research-Backed Rescue</div>
+          <h3 style="margin:2px 0 0;font-size:16px;">Stuck? Interrupt the Loop</h3>
+        </div>
+        <button onclick="closeModal('stuckModal')" class="btn-outline">✕</button>
+      </div>
+      <div class="card-inset stack-xs">
+        <div class="row-between">
+          <span class="eyebrow">1. 90s Urge-Surfing Timer</span>
+          <button onclick="closeModal('stuckModal'); openOverlayTimer('URGE SURFING','90-Second Urge Surf',90,'Notice the urge rise and fall like a wave without acting.',true);" class="btn-primary" style="padding:5px 10px;font-size:11px;">Start 90s</button>
+        </div>
+        <div class="muted" style="font-size:11.5px;">Neurochemical stress/craving waves peak and fade within 90 seconds if not fed.</div>
+      </div>
+      <div class="card-inset stack-xs" style="font-size:11.5px;">
+        <div class="eyebrow">2. 5-4-3-2-1 Grounding</div>
+        <div>Name <b>5</b> things you see · <b>4</b> you feel · <b>3</b> you hear · <b>2</b> you smell · <b>1</b> you taste.</div>
+      </div>
+      <div class="card-inset stack-xs" style="font-size:11.5px;">
+        <div class="eyebrow">3. WOOP Mini Rescue</div>
+        <div><b>Wish:</b> Protect today's focus · <b>Outcome:</b> Calm evening · <b>Obstacle:</b> Impulse scroll · <b>Plan:</b> Place phone 2m away.</div>
+      </div>
+      <div class="card-inset stack-xs" style="font-size:11.5px;">
+        <div class="eyebrow">4. Boredom Menu Swaps</div>
+        <div>• Drink a glass of water &amp; look out a window</div>
+        <div>• Write down the next 2-minute physical action</div>
+        <div>• Stretch shoulders &amp; walk for 3 minutes</div>
+      </div>
+      <div class="card-inset row-between" style="font-size:11.5px;">
+        <div>
+          <div class="eyebrow">5. Phone-Distance Check</div>
+          <div>Is your phone arm's-length away right now?</div>
+        </div>
+        <button onclick="showToast('Great — keep phone 2m away for 15 minutes'); closeModal('stuckModal');" class="btn-outline">Moved It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODE SWITCHER MODAL -->
+  <div id="modeModal" class="modal-backdrop" onclick="backdropClose(event,'modeModal')">
+    <div class="modal-sheet stack-sm">
+      <div class="row-between">
+        <div>
+          <div class="eyebrow">Protection Level</div>
+          <h3 style="margin:2px 0 0;font-size:16px;">Mode Switcher</h3>
+        </div>
+        <button onclick="closeModal('modeModal')" class="btn-outline">✕</button>
+      </div>
+      <button onclick="setMode('normal')" class="card row-between w-full" style="text-align:left;">
+        <div>
+          <div style="font-weight:700;">Normal</div>
+          <div class="muted" style="font-size:11.5px;">Standard tracking and scheduled shields</div>
+        </div>
+        <span id="modeMarkNormal" class="mono" style="font-weight:700;"></span>
+      </button>
+      <button onclick="setMode('focus')" class="card row-between w-full" style="text-align:left;">
+        <div>
+          <div style="font-weight:700;">Focus</div>
+          <div class="muted" style="font-size:11.5px;">Active pause gates, short-form shields &amp; batching</div>
+        </div>
+        <span id="modeMarkFocus" class="mono" style="font-weight:700;"></span>
+      </button>
+      <div class="card stack-sm" style="border-color:var(--ink);">
+        <div class="row-between">
+          <div>
+            <div style="font-weight:700;">Strict (Anti-Bypass)</div>
+            <div class="muted" style="font-size:11.5px;">Unstoppable until timer ends · locks uninstall &amp; Date/Time</div>
+          </div>
+          <span id="modeMarkStrict" class="mono" style="font-weight:700;"></span>
+        </div>
+        <div class="grid-3">
+          <button onclick="selectStrictHrs(1)" class="pill strict-hr-btn" data-hr="1">1h</button>
+          <button onclick="selectStrictHrs(3)" class="pill strict-hr-btn active" data-hr="3">3h</button>
+          <button onclick="selectStrictHrs(6)" class="pill strict-hr-btn" data-hr="6">6h</button>
+        </div>
+        <button onclick="activateStrictMode()" class="btn-primary w-full">Activate Strict Mode</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS & 10 SYSTEM PERMISSIONS MODAL -->
+  <div id="settingsModal" class="modal-backdrop" onclick="backdropClose(event,'settingsModal')">
+    <div class="modal-sheet stack-sm">
+      <div class="row-between">
+        <div>
+          <div class="eyebrow">Permissions &amp; Anti-Bypass</div>
+          <h3 style="margin:2px 0 0;font-size:16px;">System Permissions (10)</h3>
+        </div>
+        <button onclick="closeModal('settingsModal')" class="btn-outline">✕</button>
+      </div>
+      <div class="card-inset row-between mono" style="font-size:10.5px;">
+        <span>MONOTONIC UPTIME CLOCK</span>
+        <span id="settingsUptime" style="font-weight:700;">00:00:00</span>
+      </div>
+      <div id="permissionsList" class="card divide-list"></div>
+    </div>
+  </div>
+
+  <!-- AUTO-RESUME EMERGENCY PAUSE MODAL -->
+  <div id="autoResumeModal" class="modal-backdrop">
+    <div class="modal-sheet stack-sm text-center">
+      <div class="eyebrow">Cheat-Protected Auto-Resume Pause</div>
+      <h3 id="pauseModalTitle" style="margin:0;font-size:16px;">Step 1: 5-Minute Breathing Wait</h3>
+      <p id="pauseModalDesc" class="muted" style="margin:0;font-size:12px;">
+        Monotonic uptime clock active. Complete the 5-minute breathing wait to unlock a 10-minute Greyscale pause.
+      </p>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0;">
+        <div id="pauseBreathRing" class="breath-ring">
+          <div id="pauseModalTimer" class="mono" style="font-size:28px;font-weight:700;">05:00</div>
+        </div>
+        <div id="pauseBreathCue" class="mono muted" style="font-size:11px;font-weight:600;">Inhale 4s · Hold 2s · Exhale 6s</div>
+      </div>
+      <div id="pauseStep1Btns">
+        <button onclick="cancelAutoResume()" class="btn-primary w-full">Cancel &amp; Stay Locked</button>
+      </div>
+      <div id="pauseStep2Btns" class="hidden stack-xs">
+        <div class="card-inset" style="font-size:11.5px;">Full Greyscale Mode active. Auto-re-locks at 00:00.</div>
+        <button onclick="endAutoResumeEarly()" class="btn-primary w-full">End Early &amp; Re-Lock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT AWAKE HOURS MODAL -->
+  <div id="editAwakeModal" class="modal-backdrop" onclick="backdropClose(event,'editAwakeModal')">
+    <div class="modal-sheet stack-sm">
+      <div class="row-between">
+        <h3 style="margin:0;font-size:15px;">Edit Wake &amp; Sleep Times</h3>
+        <button onclick="closeModal('editAwakeModal')" class="btn-outline">✕</button>
+      </div>
+      <div class="grid-3">
+        <div>
+          <label class="eyebrow" style="display:block;margin-bottom:4px;">Wake</label>
+          <input id="wakeTimeInput" type="time" class="w-full mono" />
+        </div>
+        <div>
+          <label class="eyebrow" style="display:block;margin-bottom:4px;">Sleep</label>
+          <input id="sleepTimeInput" type="time" class="w-full mono" />
+        </div>
+        <div>
+          <label class="eyebrow" style="display:block;margin-bottom:4px;">Sleep (h)</label>
+          <input id="sleepHrsInput" type="number" min="4" max="12" step="0.5" class="w-full mono" />
+        </div>
+      </div>
+      <button onclick="saveAwakeTimes()" class="btn-primary w-full">Save Schedule</button>
+    </div>
+  </div>
+
+  <!-- PHYSICAL STEPS QUEUE MODAL -->
+  <div id="physicalStepsModal" class="modal-backdrop" onclick="backdropClose(event,'physicalStepsModal')">
+    <div class="modal-sheet stack-sm">
+      <div class="row-between">
+        <div>
+          <div class="eyebrow">Today's 1 Physical Step</div>
+          <h3 style="margin:2px 0 0;font-size:15px;">Physical Step Queue</h3>
+        </div>
+        <button onclick="closeModal('physicalStepsModal')" class="btn-outline">✕</button>
+      </div>
+      <div class="row">
+        <input id="newPhysicalInput" type="text" placeholder="Add physical micro-step..." class="flex-1" />
+        <button onclick="addPhysicalStep()" class="btn-primary" style="padding:8px 12px;">Add</button>
+      </div>
+      <div id="physicalStepsList" class="stack-xs"></div>
+    </div>
+  </div>
+
+  <!-- OTHER SOCIAL MEDIA APPS MODAL -->
+  <div id="otherSocialModal" class="modal-backdrop" onclick="backdropClose(event,'otherSocialModal')">
+    <div class="modal-sheet stack-sm">
+      <div class="row-between">
+        <div>
+          <div class="eyebrow">Section 1 / Short-Form Shield</div>
+          <h3 style="margin:2px 0 0;font-size:15px;">Other Social Media Apps</h3>
+        </div>
+        <button onclick="closeModal('otherSocialModal')" class="btn-outline">✕</button>
+      </div>
+      <div class="card-inset muted" style="font-size:11px;">
+        Add-Only Anti-Bypass: You can always add new apps to block. Disabling/removing is locked until 10:00 PM.
+      </div>
+      <div class="row">
+        <input id="newOtherSocialInput" type="text" placeholder="Add social app (e.g. LinkedIn)" class="flex-1" />
+        <button onclick="addOtherSocialApp()" class="btn-primary" style="padding:8px 12px;">Add App</button>
+      </div>
+      <div id="otherSocialList" class="card divide-list"></div>
+    </div>
+  </div>
+
+  <!-- EDIT SHORT-FORM CAP MODAL -->
+  <div id="editCapModal" class="modal-backdrop" onclick="backdropClose(event,'editCapModal')">
+    <div class="modal-sheet stack-sm">
+      <div class="row-between">
+        <h3 style="margin:0;font-size:15px;">Daily Short-Form Cap</h3>
+        <button onclick="closeModal('editCapModal')" class="btn-outline">✕</button>
+      </div>
+      <label class="eyebrow">Max Minutes Per Day</label>
+      <input id="shortCapInput" type="number" min="0" max="120" class="w-full mono" />
+      <button onclick="saveShortCap()" class="btn-primary w-full">Save Cap</button>
+    </div>
+  </div>
+
+  <!-- EDIT SESSION CAP & COOLDOWN MODAL -->
+  <div id="editCooldownModal" class="modal-backdrop" onclick="backdropClose(event,'editCooldownModal')">
+    <div class="modal-sheet stack-sm">
+      <div class="row-between">
+        <h3 style="margin:0;font-size:15px;">Session Cap &amp; Cooldown</h3>
+        <button onclick="closeModal('editCooldownModal')" class="btn-outline">✕</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="eyebrow" style="display:block;margin-bottom:4px;">Max Session (m)</label>
+          <input id="sessionCapInput" type="number" min="5" max="60" class="w-full mono" />
+        </div>
+        <div>
+          <label class="eyebrow" style="display:block;margin-bottom:4px;">Cooldown (m)</label>
+          <input id="cooldownMinInput" type="number" min="5" max="120" class="w-full mono" />
+        </div>
+      </div>
+      <button onclick="saveSessionCooldown()" class="btn-primary w-full">Save Limits</button>
+    </div>
+  </div>
+
+  <!-- EDIT CIRCADIAN ALLOWED MODAL -->
+  <div id="circadianModal" class="modal-backdrop" onclick="backdropClose(event,'circadianModal')">
+    <div class="modal-sheet stack-sm">
+      <div class="row-between">
+        <div>
+          <div class="eyebrow">Section 3 / Auto Schedule</div>
+          <h3 id="circModalTitle" style="margin:2px 0 0;font-size:15px;">Edit Schedule</h3>
+        </div>
+        <button onclick="closeModal('circadianModal')" class="btn-outline">✕</button>
+      </div>
+      <div id="circLockNotice" class="card-inset mono muted hidden" style="font-size:10.5px;">
+        🔒 View-Only Mode — Edits open 10:00 PM – 12:00 AM only.
+      </div>
+      <input id="circIdInput" type="hidden" />
+      <div class="grid-2">
+        <div>
+          <label class="eyebrow" style="display:block;margin-bottom:4px;">Start</label>
+          <input id="circStartInput" type="time" class="w-full mono" />
+        </div>
+        <div>
+          <label class="eyebrow" style="display:block;margin-bottom:4px;">End</label>
+          <input id="circEndInput" type="time" class="w-full mono" />
+        </div>
+      </div>
+      <div>
+        <label class="eyebrow" style="display:block;margin-bottom:4px;">Allowed Apps (comma separated)</label>
+        <input id="circAppsInput" type="text" class="w-full" />
+      </div>
+      <div>
+        <label class="eyebrow" style="display:block;margin-bottom:4px;">Allowed Websites (comma separated)</label>
+        <input id="circSitesInput" type="text" class="w-full" />
+      </div>
+      <div>
+        <label class="eyebrow" style="display:block;margin-bottom:4px;">Allowed Notifications (comma separated)</label>
+        <input id="circNotifsInput" type="text" class="w-full" />
+      </div>
+      <button id="circSaveBtn" onclick="saveCircadianModal()" class="btn-primary w-full">Save Schedule</button>
+    </div>
+  </div>
+
+  <!-- POMODORO ALLOWED MODAL -->
+  <div id="pomoAllowedModal" class="modal-backdrop" onclick="backdropClose(event,'pomoAllowedModal')">
+    <div class="modal-sheet stack-sm">
+      <div class="row-between">
+        <h3 style="margin:0;font-size:15px;">Pomodoro Allowed Apps &amp; Sites</h3>
+        <button onclick="closeModal('pomoAllowedModal')" class="btn-outline">✕</button>
+      </div>
+      <div>
+        <label class="eyebrow" style="display:block;margin-bottom:4px;">Allowed Apps (comma separated)</label>
+        <input id="pomoAppsInput" type="text" class="w-full" />
+      </div>
+      <div>
+        <label class="eyebrow" style="display:block;margin-bottom:4px;">Allowed Websites (comma separated)</label>
+        <input id="pomoSitesInput" type="text" class="w-full" />
+      </div>
+      <button onclick="savePomoAllowed()" class="btn-primary w-full">Save Allowed List</button>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT TIME-SLOT PROFILE MODAL -->
+  <div id="profileModal" class="modal-backdrop" onclick="backdropClose(event,'profileModal')">
+    <div class="modal-sheet stack-sm">
+      <div class="row-between">
+        <h3 id="profileModalTitle" style="margin:0;font-size:15px;">Time-Slot Blocker Profile</h3>
+        <button onclick="closeModal('profileModal')" class="btn-outline">✕</button>
+      </div>
+      <input id="profIdInput" type="hidden" />
+      <input id="profNameInput" type="text" placeholder="Profile Name (e.g. Deep Work)" class="w-full" />
+      <div class="grid-2">
+        <div>
+          <label class="eyebrow" style="display:block;margin-bottom:4px;">Start</label>
+          <input id="profStartInput" type="time" value="10:00" class="w-full mono" />
+        </div>
+        <div>
+          <label class="eyebrow" style="display:block;margin-bottom:4px;">End</label>
+          <input id="profEndInput" type="time" value="14:00" class="w-full mono" />
+        </div>
+      </div>
+      <div>
+        <label class="eyebrow" style="display:block;margin-bottom:4px;">Blocked Apps (comma separated)</label>
+        <input id="profAppsInput" type="text" placeholder="Instagram, YouTube, Snapchat" class="w-full" />
+      </div>
+      <button onclick="saveProfileModal()" class="btn-primary w-full">Save Profile</button>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT SESSION LIMIT WINDOW MODAL -->
+  <div id="windowModal" class="modal-backdrop" onclick="backdropClose(event,'windowModal')">
+    <div class="modal-sheet stack-sm">
+      <div class="row-between">
+        <h3 id="winModalTitle" style="margin:0;font-size:15px;">Session Limit Window</h3>
+        <button onclick="closeModal('windowModal')" class="btn-outline">✕</button>
+      </div>
+      <input id="winIdInput" type="hidden" />
+      <div class="grid-2">
+        <div>
+          <label class="eyebrow" style="display:block;margin-bottom:4px;">Start</label>
+          <input id="winStartInput" type="time" value="14:00" class="w-full mono" />
+        </div>
+        <div>
+          <label class="eyebrow" style="display:block;margin-bottom:4px;">End</label>
+          <input id="winEndInput" type="time" value="14:15" class="w-full mono" />
+        </div>
+      </div>
+      <div>
+        <label class="eyebrow" style="display:block;margin-bottom:4px;">Allowed Apps (comma separated)</label>
+        <input id="winAppsInput" type="text" class="w-full" />
+      </div>
+      <div>
+        <label class="eyebrow" style="display:block;margin-bottom:4px;">Allowed Websites (comma separated)</label>
+        <input id="winSitesInput" type="text" class="w-full" />
+      </div>
+      <div>
+        <label class="eyebrow" style="display:block;margin-bottom:4px;">Allowed Notifications (comma separated)</label>
+        <input id="winNotifsInput" type="text" class="w-full" />
+      </div>
+      <button onclick="saveWindowModal()" class="btn-primary w-full">Save Window</button>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN TIMER OVERLAY (5m Freeze / 10s Gate / 2m Break / 90s Urge / Pomodoro) -->
+  <div id="fullscreenOverlay" class="fullscreen-overlay">
+    <div class="stack-sm" style="max-width:320px;width:100%;align-items:center;">
+      <div id="overlayTag" class="eyebrow">RESET</div>
+      <h2 id="overlayTitle" style="margin:0;font-size:20px;">5-Minute Freeze Reset</h2>
+      <div id="overlayRing" class="breath-ring">
+        <div id="overlayTimer" class="mono" style="font-size:30px;font-weight:700;">05:00</div>
+      </div>
+      <p id="overlaySub" class="muted" style="margin:0;font-size:12px;">Breathe slowly and let the impulse pass.</p>
+      <div id="overlayActions" class="w-full" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =================================================================
+       STATE & LOCALSTORAGE PERSISTENCE (v5)
+       ================================================================= */
+    const STORAGE_KEY = 'focus_os_v5';
+    const BOOT_PERF = performance.now();
+
+    const DEFAULT_STATE = {
+      theme: 'cream', // cream | dark | brown
+      mode: 'normal', // normal | focus | strict
+      strictEndTs: null,
+      strictSelectedHrs: 3,
+      offlineFocus: false,
+      selectedFocusMin: 30,
+      wakeTime: '07:00',
+      sleepTime: '23:00',
+      sleepHours: 8,
+      screenTime: {
+        appMin: 118,
+        webMin: 50,
+        hourly: [2, 0, 0, 0, 0, 0, 5, 14, 18, 12, 8, 10, 18, 14, 11, 9, 13, 16, 12, 6, 0, 0, 0, 0]
+      },
+      dailyApps: [
+        { name: 'Instagram', type: 'app', mins: 46 },
+        { name: 'YouTube', type: 'app', mins: 38 },
+        { name: 'WhatsApp', type: 'app', mins: 34 },
+        { name: 'Chrome (Browsing)', type: 'web', mins: 32 },
+        { name: 'Shopping Sites', type: 'web', mins: 18 }
+      ],
+      weeklyHistory: [
+        {
+          label: 'This Week',
+          days: [168, 192, 175, 205, 184, 198, 166],
+          appPct: 69,
+          apps: [
+            { name: 'Instagram', type: 'app', mins: 340 },
+            { name: 'YouTube', type: 'app', mins: 295 },
+            { name: 'WhatsApp', type: 'app', mins: 253 },
+            { name: 'Chrome (Browsing)', type: 'web', mins: 250 },
+            { name: 'Shopping Sites', type: 'web', mins: 150 }
+          ]
+        },
+        {
+          label: 'Last Week',
+          days: [220, 205, 235, 240, 215, 260, 225],
+          appPct: 72,
+          apps: [
+            { name: 'Instagram', type: 'app', mins: 445 },
+            { name: 'YouTube', type: 'app', mins: 390 },
+            { name: 'WhatsApp', type: 'app', mins: 317 },
+            { name: 'Chrome (Browsing)', type: 'web', mins: 278 },
+            { name: 'Shopping Sites', type: 'web', mins: 170 }
+          ]
+        },
+        {
+          label: '2 Weeks Ago',
+          days: [255, 240, 265, 250, 270, 290, 245],
+          appPct: 74,
+          apps: [
+            { name: 'Instagram', type: 'app', mins: 520 },
+            { name: 'YouTube', type: 'app', mins: 455 },
+            { name: 'WhatsApp', type: 'app', mins: 368 },
+            { name: 'Chrome (Browsing)', type: 'web', mins: 292 },
+            { name: 'Shopping Sites', type: 'web', mins: 180 }
+          ]
+        },
+        {
+          label: '3 Weeks Ago',
+          days: [280, 265, 290, 275, 300, 310, 270],
+          appPct: 75,
+          apps: [
+            { name: 'Instagram', type: 'app', mins: 585 },
+            { name: 'YouTube', type: 'app', mins: 510 },
+            { name: 'WhatsApp', type: 'app', mins: 398 },
+            { name: 'Chrome (Browsing)', type: 'web', mins: 307 },
+            { name: 'Shopping Sites', type: 'web', mins: 190 }
+          ]
+        }
+      ],
+      quickActions: { Apps: true, Sites: true, Dopamine: true, Text: false, '18+': true },
+      physicalSteps: [
+        { id: 1, text: 'Walk 10 min without phone', done: false },
+        { id: 2, text: 'Drink 1 full glass of water & stretch', done: false },
+        { id: 3, text: 'Step outside for 5 min daylight', done: false }
+      ],
+      shortForm: {
+        reels: true,
+        shorts: true,
+        explore: true,
+        snapchatSpotlight: true,
+        capMin: 15,
+        usedMin: 9,
+        otherSocialApps: [
+          { name: 'X / Twitter', on: true },
+          { name: 'Reddit', on: true },
+          { name: 'Threads', on: true },
+          { name: 'Facebook', on: true }
+        ]
+      },
+      limits: {
+        delay10s: true,
+        mindful2m: true,
+        sessionCapMin: 15,
+        cooldownMin: 30,
+        floatingTimer: false,
+        forcedBreak: true
+      },
+      circadian: [
+        {
+          id: 'bedtime',
+          name: 'Bedtime Lock',
+          start: '23:00',
+          end: '07:00',
+          desc: 'Protect sleep',
+          on: true,
+          allowApps: ['Phone Calls', 'Alarm'],
+          allowSites: [],
+          allowNotifs: ['Calls', 'Urgent SMS']
+        },
+        {
+          id: 'morning',
+          name: 'Morning Shield',
+          start: '07:00',
+          end: '10:00',
+          desc: '3h morning anti-dopamine shield',
+          on: true,
+          allowApps: ['Phone Calls', 'Notes', 'Maps'],
+          allowSites: ['notion.so'],
+          allowNotifs: ['Calls', 'WhatsApp']
+        },
+        {
+          id: 'focus',
+          name: 'Focus / Study Blocks',
+          start: '07:00',
+          end: '19:00',
+          desc: 'Peak-energy automatic lock',
+          on: true,
+          allowApps: ['Notes', 'Calculator', 'Docs'],
+          allowSites: ['wikipedia.org'],
+          allowNotifs: ['Calls', 'WhatsApp']
+        }
+      ],
+      urgeLogs: [
+        { trigger: 'Habit Loop', time: '09:42 PM' },
+        { trigger: 'Boredom', time: '06:15 PM' },
+        { trigger: 'Avoidance', time: '02:08 PM' }
+      ],
+      pomo: {
+        sessionNum: 1,
+        noPause: true,
+        blockNotif: true,
+        allowApps: ['Notes', 'Calculator', 'Docs'],
+        allowSites: ['wikipedia.org']
+      },
+      profiles: [
+        { id: 1, name: 'Deep Work', start: '10:00', end: '14:00', apps: ['Instagram', 'YouTube', 'Snapchat'], on: true },
+        { id: 2, name: 'Evening Guard', start: '16:00', end: '20:00', apps: ['Instagram', 'Amazon', 'Flipkart'], on: true }
+      ],
+      sessionWindows: [
+        { id: 1, start: '14:00', end: '14:15', allowApps: ['WhatsApp', 'Instagram'], allowSites: ['mail.google.com'], allowNotifs: ['WhatsApp'] },
+        { id: 2, start: '15:00', end: '15:15', allowApps: ['WhatsApp', 'YouTube'], allowSites: [], allowNotifs: ['Calls'] }
+      ],
+      blockedSites: ['instagram.com', 'youtube.com/shorts', 'amazon.in'],
+      blockedKeywords: ['reels', 'shorts', 'sale', '18+'],
+      allowListOnly: false,
+      allowApps: ['Phone Calls', 'UPI / Payments', 'WhatsApp', 'Notes', 'Maps'],
+      allowSites: ['wikipedia.org', 'docs.google.com'],
+      batchingOn: true,
+      batchResumeTime: '19:00',
+      urgentApps: ['Calls', 'Urgent SMS', 'WhatsApp', 'Snapchat', 'Instagram Messages'],
+      permissions: {
+        deviceAdmin: true,
+        accessibility: true,
+        usageAccess: true,
+        displayOverApps: true,
+        appInfoLock: true,
+        notifListener: true,
+        batteryExempt: true,
+        splitScreenBlock: true,
+        dateTimeLock: true,
+        offlineControl: true
+      }
+    };
+
+    let state = loadState();
+    let insightMode = 'daily';
+    let weekIdx = 0;
+    let floatingSec = 0;
+    let quickFocusTimer = null;
+    let quickFocusRem = 0;
+    let overlayTimer = null;
+    let pauseWaitTimer = null;
+    let pauseActiveTimer = null;
+    let pauseBreathTimer = null;
+    let lastNightOpen = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Storage save failed', e);
+      }
+    }
+
+    /* Automatic 10:00 PM – 12:00 AM Night Setup Window */
+    function isNightSetupOpen() {
+      const h = new Date().getHours();
+      return h >= 22 && h < 24;
+    }
+
+    function isLocked() {
+      return !isNightSetupOpen() || state.mode === 'strict';
+    }
+
+    /* =================================================================
+       UTILITIES
+       ================================================================= */
+    function fmtMins(m) {
+      const h = Math.floor(m / 60);
+      const r = Math.round(m % 60);
+      return h > 0 ? `${h}h ${r}m` : `${r}m`;
+    }
+
+    function fmtMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function fmtHHMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function fmt12(t) {
+      if (!t) return '';
+      const [h, m] = t.split(':').map(Number);
+      const ap = h >= 12 ? 'PM' : 'AM';
+      return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${ap}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBox');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function openModal(id) {
+      if (id === 'editAwakeModal') {
+        document.getElementById('wakeTimeInput').value = state.wakeTime;
+        document.getElementById('sleepTimeInput').value = state.sleepTime;
+        document.getElementById('sleepHrsInput').value = state.sleepHours;
+      } else if (id === 'physicalStepsModal') {
+        renderPhysicalStepsModal();
+      } else if (id === 'otherSocialModal') {
+        renderOtherSocialModal();
+      } else if (id === 'editCapModal') {
+        document.getElementById('shortCapInput').value = state.shortForm.capMin;
+      } else if (id === 'editCooldownModal') {
+        document.getElementById('sessionCapInput').value = state.limits.sessionCapMin;
+        document.getElementById('cooldownMinInput').value = state.limits.cooldownMin;
+      } else if (id === 'modeModal') {
+        renderModeModal();
+      } else if (id === 'settingsModal') {
+        renderSettingsModal();
+      } else if (id === 'pomoAllowedModal') {
+        document.getElementById('pomoAppsInput').value = state.pomo.allowApps.join(', ');
+        document.getElementById('pomoSitesInput').value = state.pomo.allowSites.join(', ');
+      }
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function backdropClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    /* =================================================================
+       THEME & TABS
+       ================================================================= */
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      const names = { cream: 'Cream', dark: 'Dark', brown: 'Brown' };
+      document.getElementById('themePill').textContent = names[state.theme] || 'Cream';
+    }
+
+    function cycleTheme() {
+      const order = ['cream', 'dark', 'brown'];
+      state.theme = order[(order.indexOf(state.theme) + 1) % order.length];
+      saveState();
+      applyTheme();
+      showToast(`Theme: ${document.getElementById('themePill').textContent}`);
+    }
+
+    function switchTab(tab) {
+      ['home', 'insight', 'session'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =================================================================
+       LIVE CLOCKS, AWAKE %, W/M/Y & NIGHT LOCK COUNTDOWN
+       ================================================================= */
+    function updateLiveClocks() {
+      const now = new Date();
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const h12 = now.getHours() % 12 || 12;
+      const ap = now.getHours() >= 12 ? 'PM' : 'AM';
+      document.getElementById('liveDateTime').textContent =
+        `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} · ${String(h12).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} ${ap}`;
+
+      // Awake %
+      const [wH, wM] = state.wakeTime.split(':').map(Number);
+      const [sH, sM] = state.sleepTime.split(':').map(Number);
+      const wakeM = wH * 60 + wM;
+      let sleepM = sH * 60 + sM;
+      if (sleepM <= wakeM) sleepM += 1440;
+      const totalAwake = sleepM - wakeM;
+      const curM = now.getHours() * 60 + now.getMinutes();
+      const elapsed = Math.min(totalAwake, Math.max(0, curM - wakeM));
+      const awakePct = Math.round((elapsed / totalAwake) * 100);
+      const leftM = Math.max(0, totalAwake - elapsed);
+
+      document.getElementById('topAwakePct').textContent = `⌛ ${awakePct}%`;
+      document.getElementById('awakePctLabel').textContent = `⌛ ${awakePct}%`;
+      document.getElementById('awakeLeftLabel').textContent = `${fmtMins(leftM)} left`;
+      document.getElementById('awakeProgressBar').style.width = `${awakePct}%`;
+
+      // Week / Month / Year %
+      const dow = now.getDay() === 0 ? 7 : now.getDay();
+      const weekPct = Math.round(((dow - 1 + now.getHours() / 24) / 7) * 100);
+      const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const monthPct = Math.round(((now.getDate() - 1 + now.getHours() / 24) / dim) * 100);
+      const doy = Math.floor((now - new Date(now.getFullYear(), 0, 1)) / 86400000) + 1;
+      const yearPct = Math.round((doy / 365) * 100);
+
+      document.getElementById('weekPctText').textContent = `${weekPct}%`;
+      document.getElementById('weekBar').style.width = `${weekPct}%`;
+      document.getElementById('monthPctText').textContent = `${monthPct}%`;
+      document.getElementById('monthBar').style.width = `${monthPct}%`;
+      document.getElementById('yearPctText').textContent = `${yearPct}%`;
+      document.getElementById('yearBar').style.width = `${yearPct}%`;
+
+      // Night Setup Lock (10:00 PM – 12:00 AM open; 12:00 AM – 10:00 PM locked)
+      const nightOpen = isNightSetupOpen();
+      const secOfDay = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const tenPmSec = 22 * 3600;
+      const midnightSec = 24 * 3600;
+
+      if (nightOpen) {
+        const rem = Math.max(0, midnightSec - secOfDay);
+        const pct = Math.min(100, Math.round(((secOfDay - tenPmSec) / 7200) * 100));
+        document.getElementById('nightLockStatusText').textContent = '🔓 UNLOCKED · Night Setup Window';
+        document.getElementById('nightLockSubLabel').textContent = 'Auto-locks at 12:00 AM';
+        document.getElementById('nightLockCountdown').textContent = `${fmtMins(Math.ceil(rem / 60))} left`;
+        document.getElementById('nightLockBar').style.width = `${pct}%`;
+        document.getElementById('nightLockBar').style.background = 'var(--accent)';
+        document.getElementById('activeStatusBadge').textContent = '🔓 Night Setup';
+      } else {
+        const rem = Math.max(0, tenPmSec - secOfDay);
+        const pct = Math.min(100, Math.round((secOfDay / tenPmSec) * 100));
+        document.getElementById('nightLockStatusText').textContent = '🔒 LOCKED · Night Setup 10 PM – 12 AM';
+        document.getElementById('nightLockSubLabel').textContent = 'Unlocks at 10:00 PM';
+        document.getElementById('nightLockCountdown').textContent = `${fmtMins(Math.ceil(rem / 60))} left`;
+        document.getElementById('nightLockBar').style.width = `${pct}%`;
+        document.getElementById('nightLockBar').style.background = 'var(--ink)';
+        document.getElementById('activeStatusBadge').textContent = '🔒 22h Lock';
+      }
+
+      if (lastNightOpen !== null && lastNightOpen !== nightOpen) {
+        lastNightOpen = nightOpen;
+        renderAll();
+      }
+      lastNightOpen = nightOpen;
+
+      // Monotonic uptime clock
+      const upSec = Math.floor((performance.now() - BOOT_PERF) / 1000);
+      const upEl = document.getElementById('settingsUptime');
+      if (upEl) upEl.textContent = fmtHHMMSS(upSec);
+
+      // Strict Mode expiry
+      if (state.mode === 'strict' && state.strictEndTs && Date.now() >= state.strictEndTs) {
+        state.mode = 'normal';
+        state.strictEndTs = null;
+        saveState();
+        renderAll();
+        showToast('Strict Mode completed');
+      }
+
+      // Floating timer tick
+      if (state.limits.floatingTimer) {
+        floatingSec++;
+        document.getElementById('floatingTimerText').textContent = `APP ${fmtMMSS(floatingSec)}`;
+      }
+    }
+
+    /* =================================================================
+       MASTER RENDER
+       ================================================================= */
+    function renderAll() {
+      applyTheme();
+      renderHomeMetrics();
+      renderFocusAndQuickActions();
+      renderPhysicalStepCard();
+      renderActiveStatus();
+      renderSection1();
+      renderSection2();
+      renderSection3();
+      renderInsightTab();
+      renderSessionTab();
+      updateLiveClocks();
+    }
+
+    function renderHomeMetrics() {
+      const total = state.screenTime.appMin + state.screenTime.webMin;
+      document.getElementById('homeScreenTimeTotal').textContent = fmtMins(total);
+      document.getElementById('homeUsageSplit').textContent = `App ${fmtMins(state.screenTime.appMin)} · Web ${fmtMins(state.screenTime.webMin)}`;
+
+      const maxH = Math.max(20, ...state.screenTime.hourly);
+      const barsHtml = state.screenTime.hourly.map((v, i) => {
+        const pct = Math.max(6, Math.round((v / maxH) * 100));
+        const bg = v > 0 ? (i % 3 === 0 ? 'var(--accent)' : 'var(--ink)') : 'var(--awake-bar)';
+        return `<div style="flex:1;height:${pct}%;background:${bg};border-radius:2px 2px 0 0;opacity:${v > 0 ? 0.92 : 0.45};" title="${i}:00 — ${v}m"></div>`;
+      }).join('');
+      document.getElementById('hourlyChart').innerHTML = barsHtml;
+
+      const sleepH = state.sleepHours;
+      const phoneH = +(total / 60).toFixed(1);
+      const awakeH = Math.max(0, +(24 - sleepH - phoneH).toFixed(1));
+      const sleepPct = (sleepH / 24) * 100;
+      const phonePct = Math.min(100 - sleepPct, (phoneH / 24) * 100);
+      const awakePct = Math.max(0, 100 - sleepPct - phonePct);
+
+      document.getElementById('barSleepSeg').style.width = `${sleepPct}%`;
+      document.getElementById('barPhoneSeg').style.width = `${phonePct}%`;
+      document.getElementById('barAwakeSeg').style.width = `${awakePct}%`;
+      document.getElementById('legendSleep').textContent = `${sleepH}h Sleep`;
+      document.getElementById('legendPhone').textContent = `${phoneH}h Mobile`;
+      document.getElementById('legendAwake').textContent = `${awakeH}h Awake`;
+    }
+
+    function saveAwakeTimes() {
+      state.wakeTime = document.getElementById('wakeTimeInput').value || '07:00';
+      state.sleepTime = document.getElementById('sleepTimeInput').value || '23:00';
+      state.sleepHours = parseFloat(document.getElementById('sleepHrsInput').value) || 8;
+      saveState();
+      renderHomeMetrics();
+      updateLiveClocks();
+      closeModal('editAwakeModal');
+      showToast('Wake & sleep schedule updated');
+    }
+
+    /* =================================================================
+       FOCUS NOW, OFFLINE FOCUS & QUICK ACTIONS
+       ================================================================= */
+    function renderFocusAndQuickActions() {
+      const offPill = document.getElementById('offlineFocusPill');
+      offPill.textContent = state.offlineFocus ? '✈ Offline: ON' : '✈ Offline: OFF';
+      offPill.classList.toggle('active', state.offlineFocus);
+
+      document.getElementById('focusMinLabel').textContent = `${state.selectedFocusMin}m`;
+      document.querySelectorAll('.focus-min-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.min) === state.selectedFocusMin);
+      });
+
+      document.getElementById('homeQuickActionPills').innerHTML = Object.keys(state.quickActions).map(k => {
+        const on = state.quickActions[k];
+        return `<button onclick="toggleQuickAction('${k}')" class="pill ${on ? 'active' : ''}">${on ? '✓ ' : ''}${k}</button>`;
+      }).join('');
+    }
+
+    function selectFocusMin(m) {
+      state.selectedFocusMin = m;
+      saveState();
+      renderFocusAndQuickActions();
+    }
+
+    function toggleOfflineFocus() {
+      state.offlineFocus = !state.offlineFocus;
+      saveState();
+      renderFocusAndQuickActions();
+      showToast(state.offlineFocus ? '1-Tap Offline Focus ON (Wi-Fi & Data cut)' : 'Offline Focus OFF');
+    }
+
+    function toggleQuickAction(k) {
+      if (isLocked() && state.quickActions[k]) {
+        showToast('Locked until 10:00 PM Night Setup. Use ⏸ Pause for emergencies.');
+        return;
+      }
+      state.quickActions[k] = !state.quickActions[k];
+      saveState();
+      renderFocusAndQuickActions();
+      renderActiveStatus();
+    }
+
+    function startQuickFocus() {
+      quickFocusRem = state.selectedFocusMin * 60;
+      document.getElementById('focusIdleBox').classList.add('hidden');
+      document.getElementById('focusActiveBox').classList.remove('hidden');
+      document.getElementById('focusActiveTimer').textContent = fmtMMSS(quickFocusRem);
+      document.getElementById('stopQuickFocusBtn').classList.toggle('hidden', state.mode === 'strict');
+
+      clearInterval(quickFocusTimer);
+      quickFocusTimer = setInterval(() => {
+        quickFocusRem--;
+        document.getElementById('focusActiveTimer').textContent = fmtMMSS(quickFocusRem);
+        if (quickFocusRem <= 0) {
+          stopQuickFocus();
+          showToast('Focus Lock session completed!');
+        }
+      }, 1000);
+      showToast(`Locked for ${state.selectedFocusMin}m`);
+    }
+
+    function stopQuickFocus() {
+      clearInterval(quickFocusTimer);
+      document.getElementById('focusIdleBox').classList.remove('hidden');
+      document.getElementById('focusActiveBox').classList.add('hidden');
+    }
+
+    /* =================================================================
+       PHYSICAL STEP QUEUE
+       ================================================================= */
+    function renderPhysicalStepCard() {
+      const total = state.physicalSteps.length;
+      const done = state.physicalSteps.filter(s => s.done).length;
+      const next = state.physicalSteps.find(s => !s.done);
+      const circle = document.getElementById('physicalStepCircle');
+
+      if (!next) {
+        document.getElementById('physicalStepCounter').textContent = total ? `Done ${done}/${total}` : 'Steps 0/0';
+        document.getElementById('physicalStepText').textContent = total ? 'All physical steps done!' : 'Tap Edit to add steps';
+        circle.style.background = total ? 'var(--ink)' : 'transparent';
+        circle.style.color = total ? 'var(--ink-inv)' : 'var(--ink)';
+        circle.textContent = total ? '✓' : '+';
+      } else {
+        document.getElementById('physicalStepCounter').textContent = `Step ${done + 1}/${total}`;
+        document.getElementById('physicalStepText').textContent = next.text;
+        circle.style.background = 'transparent';
+        circle.style.color = 'var(--ink)';
+        circle.textContent = '';
+      }
+    }
+
+    function completePhysicalStep() {
+      const next = state.physicalSteps.find(s => !s.done);
+      if (!next) return openModal('physicalStepsModal');
+      next.done = true;
+      saveState();
+      renderPhysicalStepCard();
+      const upcoming = state.physicalSteps.find(s => !s.done);
+      showToast(upcoming ? `Next step: ${upcoming.text}` : 'All physical steps completed!');
+    }
+
+    function renderPhysicalStepsModal() {
+      document.getElementById('physicalStepsList').innerHTML = state.physicalSteps.length
+        ? state.physicalSteps.map((s, idx) => `
+            <div class="card-inset row-between">
+              <div class="row flex-1">
+                <button onclick="togglePhysicalItem(${s.id})" style="width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ink);background:${s.done ? 'var(--ink)' : 'transparent'};color:${s.done ? 'var(--ink-inv)' : 'var(--ink)'};font-size:10px;font-weight:700;flex-shrink:0;">${s.done ? '✓' : idx + 1}</button>
+                <input type="text" value="${s.text.replace(/"/g, '&quot;')}" onchange="editPhysicalItem(${s.id}, this.value)" style="flex:1;border:none;background:transparent;padding:0;${s.done ? 'text-decoration:line-through;opacity:0.55;' : ''}" />
+              </div>
+              <button onclick="deletePhysicalItem(${s.id})" class="mono muted">✕</button>
+            </div>
+          `).join('')
+        : `<div class="muted text-center" style="padding:12px;font-size:12px;">No steps in queue.</div>`;
+    }
+
+    function addPhysicalStep() {
+      const inp = document.getElementById('newPhysicalInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      state.physicalSteps.push({ id: Date.now(), text: val, done: false });
+      inp.value = '';
+      saveState();
+      renderPhysicalStepCard();
+      renderPhysicalStepsModal();
+    }
+
+    function editPhysicalItem(id, val) {
+      const it = state.physicalSteps.find(s => s.id === id);
+      if (it && val.trim()) { it.text = val.trim(); saveState(); renderPhysicalStepCard(); }
+    }
+
+    function togglePhysicalItem(id) {
+      const it = state.physicalSteps.find(s => s.id === id);
+      if (it) { it.done = !it.done; saveState(); renderPhysicalStepCard(); renderPhysicalStepsModal(); }
+    }
+
+    function deletePhysicalItem(id) {
+      state.physicalSteps = state.physicalSteps.filter(s => s.id !== id);
+      saveState();
+      renderPhysicalStepCard();
+      renderPhysicalStepsModal();
+    }
+
+    /* =================================================================
+       ACTIVE BLOCK STATUS & MODE
+       ================================================================= */
+    function renderActiveStatus() {
+      const modeNames = { normal: 'Normal', focus: 'Focus', strict: 'Strict 🔒' };
+      document.getElementById('topModePill').textContent = modeNames[state.mode];
+      const shieldCount =
+        (state.shortForm.reels ? 1 : 0) +
+        (state.shortForm.shorts ? 1 : 0) +
+        (state.shortForm.explore ? 1 : 0) +
+        (state.shortForm.snapchatSpotlight ? 1 : 0) +
+        state.circadian.filter(c => c.on).length;
+      document.getElementById('activeStatusSummary').textContent = `${modeNames[state.mode]} Mode · ${shieldCount} shields active`;
+    }
+
+    function renderModeModal() {
+      document.getElementById('modeMarkNormal').textContent = state.mode === 'normal' ? '✓' : '';
+      document.getElementById('modeMarkFocus').textContent = state.mode === 'focus' ? '✓' : '';
+      document.getElementById('modeMarkStrict').textContent = state.mode === 'strict' ? '✓' : '';
+    }
+
+    function setMode(m) {
+      if (state.mode === 'strict' && m !== 'strict') {
+        showToast('Strict Mode is locked until timer ends');
+        return;
+      }
+      state.mode = m;
+      saveState();
+      renderActiveStatus();
+      renderModeModal();
+      closeModal('modeModal');
+      showToast(`${m.charAt(0).toUpperCase() + m.slice(1)} Mode active`);
+    }
+
+    function selectStrictHrs(hr) {
+      state.strictSelectedHrs = hr;
+      document.querySelectorAll('.strict-hr-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.hr) === hr));
+    }
+
+    function activateStrictMode() {
+      state.mode = 'strict';
+      state.strictEndTs = Date.now() + state.strictSelectedHrs * 3600 * 1000;
+      saveState();
+      renderAll();
+      closeModal('modeModal');
+      showToast(`Strict Mode locked for ${state.strictSelectedHrs}h`);
+    }
+
+    /* =================================================================
+       SECTION 1 / SHORT-FORM SHIELD (ALL 6 ROWS)
+       ================================================================= */
+    function renderSection1() {
+      const locked = isLocked();
+      const rows = [
+        { k: 'reels', title: 'Instagram Reels', sub: 'Block Reels tab & short video feed' },
+        { k: 'shorts', title: 'YouTube Shorts', sub: 'Block Shorts online player only' },
+        { k: 'explore', title: 'Explore / Discover', sub: 'Block Explore & Discover feeds' },
+        { k: 'snapchatSpotlight', title: 'Snapchat Spotlight', sub: 'Block Snapchat Spotlight' }
+      ];
+
+      const otherCount = state.shortForm.otherSocialApps.length;
+      const capPct = state.shortForm.capMin > 0 ? Math.min(100, Math.round((state.shortForm.usedMin / state.shortForm.capMin) * 100)) : 100;
+
+      document.getElementById('section1Container').innerHTML =
+        rows.map(r => `
+          <div class="row-between">
+            <div>
+              <div style="font-size:13px;font-weight:600;">${r.title}</div>
+              <div class="muted" style="font-size:11px;">${r.sub}</div>
+            </div>
+            <div onclick="toggleShortForm('${r.k}')" class="toggle ${state.shortForm[r.k] ? 'on' : ''} ${locked && state.shortForm[r.k] ? 'locked' : ''}"></div>
+          </div>
+        `).join('') +
+        `
+          <div onclick="openModal('otherSocialModal')" class="row-between" style="cursor:pointer;">
+            <div>
+              <div style="font-size:13px;font-weight:600;">Other Social Media</div>
+              <div class="muted" style="font-size:11px;">Tap to view &amp; add social apps</div>
+            </div>
+            <span class="mono accent" style="font-size:11.5px;font-weight:600;">${otherCount} apps ›</span>
+          </div>
+          <div class="stack-xs">
+            <div class="row-between">
+              <div>
+                <div style="font-size:13px;font-weight:600;">Daily Short-Form Cap</div>
+                <div class="mono muted" style="font-size:10.5px;">${state.shortForm.usedMin}m / ${state.shortForm.capMin}m auto-tracked</div>
+              </div>
+              <button onclick="openShortCapEditor()" class="btn-outline mono" style="font-size:10.5px;">${locked ? '🔒' : 'Edit'}</button>
+            </div>
+            <div class="bar-track" style="height:6px;">
+              <div class="bar-fill" style="width:${capPct}%;background:var(--accent);"></div>
+            </div>
+          </div>
+        `;
+    }
+
+    function toggleShortForm(k) {
+      if (isLocked() && state.shortForm[k]) {
+        showToast('Locked until 10:00 PM Night Setup. Use ⏸ Pause for emergencies.');
+        return;
+      }
+      state.shortForm[k] = !state.shortForm[k];
+      saveState();
+      renderSection1();
+      renderActiveStatus();
+    }
+
+    function openShortCapEditor() {
+      if (isLocked()) return showToast('Locked until 10:00 PM Night Setup. Use ⏸ Pause for emergencies.');
+      openModal('editCapModal');
+    }
+
+    function saveShortCap() {
+      state.shortForm.capMin = Math.max(0, parseInt(document.getElementById('shortCapInput').value, 10) || 15);
+      saveState();
+      renderSection1();
+      closeModal('editCapModal');
+      showToast('Daily short-form cap saved');
+    }
+
+    function renderOtherSocialModal() {
+      const locked = isLocked();
+      document.getElementById('otherSocialList').innerHTML = state.shortForm.otherSocialApps.map((app, i) => `
+        <div class="row-between">
+          <div style="font-size:13px;font-weight:600;">${app.name}</div>
+          <div class="row">
+            <div onclick="toggleOtherSocialApp(${i})" class="toggle ${app.on ? 'on' : ''} ${locked && app.on ? 'locked' : ''}"></div>
+            ${locked ? '' : `<button onclick="removeOtherSocialApp(${i})" class="mono muted">✕</button>`}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addOtherSocialApp() {
+      const inp = document.getElementById('newOtherSocialInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      state.shortForm.otherSocialApps.push({ name: val, on: true });
+      inp.value = '';
+      saveState();
+      renderSection1();
+      renderOtherSocialModal();
+      showToast(`Added ${val} to block list`);
+    }
+
+    function toggleOtherSocialApp(i) {
+      if (isLocked() && state.shortForm.otherSocialApps[i].on) {
+        showToast('Locked until 10:00 PM Night Setup. Use ⏸ Pause for emergencies.');
+        return;
+      }
+      state.shortForm.otherSocialApps[i].on = !state.shortForm.otherSocialApps[i].on;
+      saveState();
+      renderOtherSocialModal();
+    }
+
+    function removeOtherSocialApp(i) {
+      if (isLocked()) return showToast('Locked until 10:00 PM Night Setup');
+      state.shortForm.otherSocialApps.splice(i, 1);
+      saveState();
+      renderSection1();
+      renderOtherSocialModal();
+    }
+
+    /* =================================================================
+       SECTION 2 / APP LIMITS (ALL 5 ROWS)
+       ================================================================= */
+    function renderSection2() {
+      const locked = isLocked();
+      document.getElementById('floatingTimerPill').style.display = state.limits.floatingTimer ? 'flex' : 'none';
+      document.getElementById('section2Container').innerHTML = `
+        <div class="row-between">
+          <div>
+            <div style="font-size:13px;font-weight:600;">10s Launch Delay Gate</div>
+            <div class="muted" style="font-size:11px;">10-second pause before opening distracting apps</div>
+            <button onclick="openOverlayTimer('LAUNCH DELAY','10s Launch Delay Gate',10,'Pause and ask: Do I intentionally need this app right now?',true)" class="mono accent" style="font-size:10.5px;text-decoration:underline;margin-top:2px;">Test Gate →</button>
+          </div>
+          <div onclick="toggleLimit('delay10s')" class="toggle ${state.limits.delay10s ? 'on' : ''} ${locked && state.limits.delay10s ? 'locked' : ''}"></div>
+        </div>
+        <div class="row-between">
+          <div>
+            <div style="font-size:13px;font-weight:600;">2m Mindful Pause</div>
+            <div class="muted" style="font-size:11px;">2-minute mindful pause prompt inside distracting apps</div>
+            <button onclick="openOverlayTimer('MINDFUL PAUSE','2-Minute Mindful Pause',120,'Step back from the feed and breathe steadily.',true)" class="mono accent" style="font-size:10.5px;text-decoration:underline;margin-top:2px;">Test Pause →</button>
+          </div>
+          <div onclick="toggleLimit('mindful2m')" class="toggle ${state.limits.mindful2m ? 'on' : ''} ${locked && state.limits.mindful2m ? 'locked' : ''}"></div>
+        </div>
+        <div class="row-between">
+          <div>
+            <div style="font-size:13px;font-weight:600;">Session Cap &amp; Cooldown</div>
+            <div class="muted" style="font-size:11px;">${state.limits.sessionCapMin}m max session · ${state.limits.cooldownMin}m mandatory cooldown</div>
+          </div>
+          <button onclick="openCooldownEditor()" class="btn-outline mono" style="font-size:10.5px;">${locked ? '🔒' : 'Edit'}</button>
+        </div>
+        <div class="row-between">
+          <div>
+            <div style="font-size:13px;font-weight:600;">Floating Live Timer</div>
+            <div class="muted" style="font-size:11px;">Draggable live timer inside distracting apps</div>
+          </div>
+          <div onclick="toggleLimit('floatingTimer')" class="toggle ${state.limits.floatingTimer ? 'on' : ''}"></div>
+        </div>
+        <div class="row-between">
+          <div>
+            <div style="font-size:13px;font-weight:600;">Forced "Take a Break" Screen</div>
+            <div class="muted" style="font-size:11px;">2m full-screen break every 15–20m continuous use</div>
+            <button onclick="openOverlayTimer('FORCED BREAK','Take a 2-Minute Break',120,'Look 20 feet away, relax your shoulders, and blink slowly.',true)" class="mono accent" style="font-size:10.5px;text-decoration:underline;margin-top:2px;">Test 2m Break →</button>
+          </div>
+          <div onclick="toggleLimit('forcedBreak')" class="toggle ${state.limits.forcedBreak ? 'on' : ''} ${locked && state.limits.forcedBreak ? 'locked' : ''}"></div>
+        </div>
+      `;
+    }
+
+    function toggleLimit(k) {
+      if (k !== 'floatingTimer' && isLocked() && state.limits[k]) {
+        showToast('Locked until 10:00 PM Night Setup. Use ⏸ Pause for emergencies.');
+        return;
+      }
+      state.limits[k] = !state.limits[k];
+      if (k === 'floatingTimer' && state.limits.floatingTimer) {
+        floatingSec = 0;
+        showToast('Floating Live Timer ON — drag pill to reposition');
+      }
+      saveState();
+      renderSection2();
+    }
+
+    function openCooldownEditor() {
+      if (isLocked()) return showToast('Locked until 10:00 PM Night Setup');
+      openModal('editCooldownModal');
+    }
+
+    function saveSessionCooldown() {
+      state.limits.sessionCapMin = Math.max(5, parseInt(document.getElementById('sessionCapInput').value, 10) || 15);
+      state.limits.cooldownMin = Math.max(5, parseInt(document.getElementById('cooldownMinInput').value, 10) || 30);
+      saveState();
+      renderSection2();
+      closeModal('editCooldownModal');
+      showToast('Session cap & cooldown saved');
+    }
+
+    /* =================================================================
+       SECTION 3 / AUTO SCHEDULES (CIRCADIAN) (ALL 3 CARDS)
+       ================================================================= */
+    function renderSection3() {
+      const locked = isLocked();
+      document.getElementById('section3Container').innerHTML = state.circadian.map(c => `
+        <div class="card-inset stack-xs">
+          <div class="row-start">
+            <div>
+              <div style="font-size:13px;font-weight:700;">${c.name}</div>
+              <div class="mono accent" style="font-size:10.5px;">${fmt12(c.start)} – ${fmt12(c.end)}</div>
+              <div class="muted" style="font-size:11px;">${c.desc}</div>
+            </div>
+            <div onclick="toggleCircadian('${c.id}')" class="toggle ${c.on ? 'on' : ''} ${locked && c.on ? 'locked' : ''}"></div>
+          </div>
+          <div class="wrap" style="padding-top:4px;">
+            <span class="tag">Apps: ${c.allowApps.length ? c.allowApps.join(', ') : 'None'}</span>
+            <span class="tag">Sites: ${c.allowSites.length ? c.allowSites.join(', ') : 'None'}</span>
+            <span class="tag">Notif: ${c.allowNotifs.length ? c.allowNotifs.join(', ') : 'None'}</span>
+          </div>
+          <div style="padding-top:4px;">
+            <button onclick="openCircadianModal('${c.id}')" class="btn-outline mono" style="font-size:10.5px;">
+              ${locked ? 'View Allowed' : 'Edit Allowed'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCircadian(id) {
+      const c = state.circadian.find(x => x.id === id);
+      if (!c) return;
+      if (isLocked() && c.on) {
+        showToast('Locked until 10:00 PM Night Setup. Use ⏸ Pause for emergencies.');
+        return;
+      }
+      c.on = !c.on;
+      saveState();
+      renderSection3();
+      renderActiveStatus();
+    }
+
+    function openCircadianModal(id) {
+      const c = state.circadian.find(x => x.id === id);
+      if (!c) return;
+      const locked = isLocked();
+      document.getElementById('circIdInput').value = c.id;
+      document.getElementById('circModalTitle').textContent = `${locked ? 'View' : 'Edit'} ${c.name}`;
+      document.getElementById('circLockNotice').classList.toggle('hidden', !locked);
+      document.getElementById('circStartInput').value = c.start;
+      document.getElementById('circEndInput').value = c.end;
+      document.getElementById('circAppsInput').value = c.allowApps.join(', ');
+      document.getElementById('circSitesInput').value = c.allowSites.join(', ');
+      document.getElementById('circNotifsInput').value = c.allowNotifs.join(', ');
+      ['circStartInput', 'circEndInput', 'circAppsInput', 'circSitesInput', 'circNotifsInput'].forEach(elId => {
+        document.getElementById(elId).disabled = locked;
+      });
+      document.getElementById('circSaveBtn').classList.toggle('hidden', locked);
+      openModal('circadianModal');
+    }
+
+    function saveCircadianModal() {
+      if (isLocked()) return;
+      const c = state.circadian.find(x => x.id === document.getElementById('circIdInput').value);
+      if (!c) return;
+      c.start = document.getElementById('circStartInput').value || c.start;
+      c.end = document.getElementById('circEndInput').value || c.end;
+      c.allowApps = document.getElementById('circAppsInput').value.split(',').map(s => s.trim()).filter(Boolean);
+      c.allowSites = document.getElementById('circSitesInput').value.split(',').map(s => s.trim()).filter(Boolean);
+      c.allowNotifs = document.getElementById('circNotifsInput').value.split(',').map(s => s.trim()).filter(Boolean);
+      saveState();
+      renderSection3();
+      closeModal('circadianModal');
+      showToast(`${c.name} updated`);
+    }
+
+    /* =================================================================
+       TAB 2: INSIGHT PAGE
+       ================================================================= */
+    function setInsightMode(m) {
+      insightMode = m;
+      renderInsightTab();
+    }
+
+    function toggleInsightMode() {
+      insightMode = insightMode === 'daily' ? 'weekly' : 'daily';
+      renderInsightTab();
+    }
+
+    function shiftWeek(delta) {
+      const next = weekIdx + delta;
+      if (next < 0 || next >= state.weeklyHistory.length) {
+        showToast(next < 0 ? 'Already on This Week' : 'No older weeks available');
+        return;
+      }
+      weekIdx = next;
+      renderInsightTab();
+    }
+
+    function renderInsightTab() {
+      const isWeekly = insightMode === 'weekly';
+      document.getElementById('insightBtnDaily').classList.toggle('active', !isWeekly);
+      document.getElementById('insightBtnWeekly').classList.toggle('active', isWeekly);
+      document.getElementById('insightDailyView').classList.toggle('hidden', isWeekly);
+      document.getElementById('insightWeeklyView').classList.toggle('hidden', !isWeekly);
+
+      if (!isWeekly) {
+        const total = state.screenTime.appMin + state.screenTime.webMin;
+        const appPct = Math.round((state.screenTime.appMin / total) * 100);
+        document.getElementById('insightTotalBig').textContent = fmtMins(total);
+        document.getElementById('insightDailyAppText').textContent = `App Open: ${fmtMins(state.screenTime.appMin)} (${appPct}%)`;
+        document.getElementById('insightDailyWebText').textContent = `Browsing: ${fmtMins(state.screenTime.webMin)} (${100 - appPct}%)`;
+        document.getElementById('insightDailyAppBar').style.width = `${appPct}%`;
+        document.getElementById('insightDailyWebBar').style.width = `${100 - appPct}%`;
+
+        const maxH = Math.max(20, ...state.screenTime.hourly);
+        document.getElementById('insightHourlyChart').innerHTML = state.screenTime.hourly.map((v, i) => {
+          const pct = Math.max(6, Math.round((v / maxH) * 100));
+          return `<div style="flex:1;height:${pct}%;background:${v > 0 ? (i % 3 === 0 ? 'var(--accent)' : 'var(--ink)') : 'var(--awake-bar)'};border-radius:2px 2px 0 0;"></div>`;
+        }).join('');
+
+        document.getElementById('insightDailyBreakdown').innerHTML = state.dailyApps.map(u => {
+          const pct = Math.round((u.mins / total) * 100);
+          return `
+            <div class="stack-xs">
+              <div class="row-between" style="font-size:12.5px;">
+                <span style="font-weight:600;">${u.name}</span>
+                <span class="mono muted" style="font-size:11px;">${fmtMins(u.mins)} · ${pct}%</span>
+              </div>
+              <div class="bar-track" style="height:4px;">
+                <div class="bar-fill" style="width:${pct}%;background:${u.type === 'app' ? 'var(--ink)' : 'var(--accent)'};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        const wk = state.weeklyHistory[weekIdx];
+        const totalMin = wk.days.reduce((a, b) => a + b, 0);
+        const avgMin = Math.round(totalMin / 7);
+        const appMin = Math.round(totalMin * (wk.appPct / 100));
+        const maxDay = Math.max(200, ...wk.days);
+
+        document.getElementById('insightTotalBig').textContent = fmtMins(totalMin);
+        document.getElementById('weeklyLabel').textContent = wk.label;
+        document.getElementById('weeklyAvg').textContent = `Daily Avg: ${fmtMins(avgMin)}`;
+        document.getElementById('weeklyAppWebSplit').textContent = `App ${fmtMins(appMin)} · Web ${fmtMins(totalMin - appMin)}`;
+
+        document.getElementById('weeklyBarChart').innerHTML = wk.days.map((m, idx) => {
+          const pct = Math.max(12, Math.round((m / maxDay) * 100));
+          return `
+            <div style="flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;">
+              <span class="mono muted" style="font-size:9px;">${(m / 60).toFixed(1)}h</span>
+              <div style="width:100%;height:${pct}%;background:${idx >= 5 ? 'var(--accent)' : 'var(--ink)'};border-radius:3px 3px 0 0;"></div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('weeklyBreakdownList').innerHTML = wk.apps.map(u => {
+          const pct = Math.round((u.mins / totalMin) * 100);
+          return `
+            <div class="row-between" style="font-size:12.5px;">
+              <span style="font-weight:600;">${u.name}</span>
+              <span class="mono muted" style="font-size:11px;">${fmtMins(u.mins)} · ${pct}%</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Notification Batching Digest
+      document.getElementById('insightBatchResume').textContent = fmt12(state.batchResumeTime);
+      document.getElementById('insightUrgentList').innerHTML = state.urgentApps.map(a => `<span class="tag">${a}</span>`).join('');
+
+      // Time-Leak & Urge Log
+      const triggers = ['Boredom', 'Stress', 'Fatigue', 'Avoidance', 'Habit Loop'];
+      document.getElementById('urgeTotalCount').textContent = `${state.urgeLogs.length} logged`;
+      document.getElementById('urgeTriggerPills').innerHTML = triggers.map(t => {
+        const cnt = state.urgeLogs.filter(x => x.trigger === t).length;
+        return `<button onclick="logUrge('${t}')" class="pill">${t} <span class="mono muted">(${cnt})</span></button>`;
+      }).join('');
+      document.getElementById('urgeLogList').innerHTML = state.urgeLogs.slice(0, 8).map(u => `
+        <div class="row-between" style="font-size:12px;">
+          <span style="font-weight:600;">${u.trigger}</span>
+          <span class="mono muted" style="font-size:10.5px;">${u.time}</span>
+        </div>
+      `).join('');
+    }
+
+    function logUrge(trigger) {
+      const now = new Date();
+      const h = now.getHours() % 12 || 12;
+      const ap = now.getHours() >= 12 ? 'PM' : 'AM';
+      const time = `${String(h).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} ${ap}`;
+      state.urgeLogs.unshift({ trigger, time });
+      saveState();
+      renderInsightTab();
+      showToast(`Logged urge: ${trigger}`);
+    }
+
+    /* =================================================================
+       TAB 3: SESSION PAGE
+       ================================================================= */
+    const LOCK_REMOVE_MSG = 'Night Lock active — removals unlock 10:00 PM – 12:00 AM';
+
+    function renderSessionTab() {
+      const locked = isLocked();
+      document.getElementById('pomoBadge').textContent = `Session #${state.pomo.sessionNum} · Focus`;
+      document.getElementById('togglePomoNoPause').classList.toggle('on', state.pomo.noPause);
+      document.getElementById('togglePomoBlockNotif').classList.toggle('on', state.pomo.blockNotif);
+      document.getElementById('pomoAllowedAppsWrap').innerHTML = state.pomo.allowApps.map((a, i) => `
+        <span class="tag">${a}<button onclick="removePomoAllowedItem('app',${i})" class="mono muted" style="margin-left:4px;font-weight:700;" title="Remove">×</button></span>
+      `).join('');
+      document.getElementById('pomoAllowedSitesWrap').innerHTML = state.pomo.allowSites.map((s, i) => `
+        <span class="tag">${s}<button onclick="removePomoAllowedItem('site',${i})" class="mono muted" style="margin-left:4px;font-weight:700;" title="Remove">×</button></span>
+      `).join('');
+
+      // Profiles
+      document.getElementById('profilesList').innerHTML = state.profiles.map(p => `
+        <div class="card-inset stack-xs">
+          <div class="row-between">
+            <div>
+              <div style="font-size:13px;font-weight:700;">${p.name}</div>
+              <div class="mono accent" style="font-size:10.5px;">${fmt12(p.start)} – ${fmt12(p.end)}</div>
+            </div>
+            <div class="row">
+              <button onclick="openProfileModal(${p.id})" class="mono muted" style="font-size:10.5px;text-decoration:underline;">${locked ? '+ Apps' : 'Edit'}</button>
+              <button onclick="deleteProfile(${p.id})" class="btn-outline mono" style="padding:3px 7px;font-size:10px;">Remove</button>
+              <div onclick="toggleProfile(${p.id})" class="toggle ${p.on ? 'on' : ''} ${locked && p.on ? 'locked' : ''}"></div>
+            </div>
+          </div>
+          <div class="row">
+            <input id="profAddApp-${p.id}" type="text" placeholder="Add app/site..." class="flex-1" style="padding:5px 8px;font-size:11.5px;" />
+            <button onclick="addProfileAppInline(${p.id})" class="btn-outline mono" style="padding:5px 8px;font-size:10.5px;">+ Add</button>
+          </div>
+          <div class="wrap">${p.apps.map((a, idx) => `<span class="tag">${a}<button onclick="removeProfileApp(${p.id},${idx})" class="mono muted" style="margin-left:4px;font-weight:700;" title="Remove">×</button></span>`).join('')}</div>
+        </div>
+      `).join('');
+
+      // Session Windows
+      document.getElementById('sessionWindowsList').innerHTML = state.sessionWindows.map(w => `
+        <div class="card-inset stack-xs">
+          <div class="row-between">
+            <span class="mono" style="font-size:12px;font-weight:700;">${fmt12(w.start)} – ${fmt12(w.end)}</span>
+            <div class="row">
+              <button onclick="openWindowModal(${w.id})" class="mono accent" style="font-size:10.5px;text-decoration:underline;">Edit</button>
+              <button onclick="deleteWindow(${w.id})" class="btn-outline mono" style="padding:3px 7px;font-size:10px;">Remove</button>
+            </div>
+          </div>
+          <div class="eyebrow" style="margin-top:2px;">Allowed Apps</div>
+          <div class="wrap">
+            ${w.allowApps.length ? w.allowApps.map((a, idx) => `<span class="tag">${a}<button onclick="removeWindowItem(${w.id},'allowApps',${idx})" class="mono muted" style="margin-left:4px;font-weight:700;" title="Remove">×</button></span>`).join('') : '<span class="muted" style="font-size:11px;">None</span>'}
+          </div>
+          <div class="eyebrow" style="margin-top:2px;">Allowed Websites</div>
+          <div class="wrap">
+            ${w.allowSites.length ? w.allowSites.map((s, idx) => `<span class="tag">${s}<button onclick="removeWindowItem(${w.id},'allowSites',${idx})" class="mono muted" style="margin-left:4px;font-weight:700;" title="Remove">×</button></span>`).join('') : '<span class="muted" style="font-size:11px;">None</span>'}
+          </div>
+          <div class="eyebrow" style="margin-top:2px;">Allowed Notifications</div>
+          <div class="wrap">
+            ${w.allowNotifs.length ? w.allowNotifs.map((n, idx) => `<span class="tag">${n}<button onclick="removeWindowItem(${w.id},'allowNotifs',${idx})" class="mono muted" style="margin-left:4px;font-weight:700;" title="Remove">×</button></span>`).join('') : '<span class="muted" style="font-size:11px;">None</span>'}
+          </div>
+        </div>
+      `).join('');
+
+      // Blocked Sites & Keywords (× always visible)
+      document.getElementById('blockedSitesWrap').innerHTML = state.blockedSites.map((s, i) => `
+        <span class="pill active">${s}<button onclick="removeBlocked('site',${i})" style="margin-left:4px;font-weight:700;color:inherit;" title="Remove">×</button></span>
+      `).join('');
+      document.getElementById('blockedKeywordsWrap').innerHTML = state.blockedKeywords.map((k, i) => `
+        <span class="pill accent-pill">#${k}<button onclick="removeBlocked('keyword',${i})" style="margin-left:4px;font-weight:700;color:inherit;" title="Remove">×</button></span>
+      `).join('');
+
+      // Allow-List Only (× always visible)
+      document.getElementById('toggleAllowListOnly').classList.toggle('on', state.allowListOnly);
+      document.getElementById('allowAppsWrap').innerHTML = state.allowApps.map((a, i) => `
+        <span class="tag">${a}<button onclick="removeAllowItem('app',${i})" class="mono muted" style="margin-left:4px;font-weight:700;" title="Remove">×</button></span>
+      `).join('');
+      document.getElementById('allowSitesWrap').innerHTML = state.allowSites.map((s, i) => `
+        <span class="tag">${s}<button onclick="removeAllowItem('site',${i})" class="mono muted" style="margin-left:4px;font-weight:700;" title="Remove">×</button></span>
+      `).join('');
+
+      // Notification Batching (× always visible)
+      document.getElementById('toggleBatching').classList.toggle('on', state.batchingOn);
+      document.getElementById('batchTimeInput').value = state.batchResumeTime;
+      document.getElementById('batchTimeInput').disabled = locked;
+      document.getElementById('urgentAppsWrap').innerHTML = state.urgentApps.map((u, i) => `
+        <span class="tag">${u}<button onclick="removeUrgentApp(${i})" class="mono muted" style="margin-left:4px;font-weight:700;" title="Remove">×</button></span>
+      `).join('');
+
+      // Quick Action Block in Session (× on custom items)
+      const defaultQuick = ['Apps', 'Sites', 'Dopamine', 'Text', '18+'];
+      document.getElementById('sessionQuickActionWrap').innerHTML = Object.keys(state.quickActions).map(k => {
+        const on = state.quickActions[k];
+        const isCustom = !defaultQuick.includes(k);
+        return `<span class="pill ${on ? 'active' : ''}">
+          <button onclick="toggleQuickAction('${k.replace(/'/g, "\\'")}')" style="color:inherit;font-weight:inherit;">${on ? '✓ ' : ''}${k}</button>
+          ${isCustom ? `<button onclick="removeCustomQuickAction('${k.replace(/'/g, "\\'")}')" style="margin-left:4px;font-weight:700;color:inherit;" title="Remove">×</button>` : ''}
+        </span>`;
+      }).join('');
+    }
+
+    function addPomoAllowedItem(type) {
+      const inp = document.getElementById(type === 'app' ? 'pomoQuickAppInput' : 'pomoQuickSiteInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      if (type === 'app' && !state.pomo.allowApps.includes(val)) state.pomo.allowApps.push(val);
+      if (type === 'site' && !state.pomo.allowSites.includes(val)) state.pomo.allowSites.push(val);
+      inp.value = '';
+      saveState();
+      renderSessionTab();
+    }
+
+    function removePomoAllowedItem(type, i) {
+      if (isLocked()) return showToast(LOCK_REMOVE_MSG);
+      if (type === 'app') state.pomo.allowApps.splice(i, 1);
+      else state.pomo.allowSites.splice(i, 1);
+      saveState();
+      renderSessionTab();
+    }
+
+    function deleteProfile(id) {
+      if (isLocked()) return showToast(LOCK_REMOVE_MSG);
+      state.profiles = state.profiles.filter(p => p.id !== id);
+      saveState();
+      renderSessionTab();
+      showToast('Profile removed');
+    }
+
+    function addProfileAppInline(id) {
+      const inp = document.getElementById(`profAddApp-${id}`);
+      const val = inp ? inp.value.trim() : '';
+      if (!val) return;
+      const p = state.profiles.find(x => x.id === id);
+      if (p && !p.apps.includes(val)) {
+        p.apps.push(val);
+        saveState();
+        renderSessionTab();
+        showToast(`Added ${val} to ${p.name}`);
+      }
+    }
+
+    function removeProfileApp(id, idx) {
+      if (isLocked()) return showToast(LOCK_REMOVE_MSG);
+      const p = state.profiles.find(x => x.id === id);
+      if (p) {
+        p.apps.splice(idx, 1);
+        saveState();
+        renderSessionTab();
+      }
+    }
+
+    function removeWindowItem(id, field, idx) {
+      if (isLocked()) return showToast(LOCK_REMOVE_MSG);
+      const w = state.sessionWindows.find(x => x.id === id);
+      if (w && Array.isArray(w[field])) {
+        w[field].splice(idx, 1);
+        saveState();
+        renderSessionTab();
+      }
+    }
+
+    function addCustomQuickAction() {
+      const inp = document.getElementById('sessionQuickBlockInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      state.quickActions[val] = true;
+      inp.value = '';
+      saveState();
+      renderFocusAndQuickActions();
+      renderSessionTab();
+      showToast(`Added quick block: ${val}`);
+    }
+
+    function removeCustomQuickAction(k) {
+      if (isLocked()) return showToast(LOCK_REMOVE_MSG);
+      delete state.quickActions[k];
+      saveState();
+      renderFocusAndQuickActions();
+      renderSessionTab();
+      showToast(`Removed quick block: ${k}`);
+    }
+
+    function togglePomoFlag(k) {
+      state.pomo[k] = !state.pomo[k];
+      saveState();
+      renderSessionTab();
+    }
+
+    function savePomoAllowed() {
+      state.pomo.allowApps = document.getElementById('pomoAppsInput').value.split(',').map(s => s.trim()).filter(Boolean);
+      state.pomo.allowSites = document.getElementById('pomoSitesInput').value.split(',').map(s => s.trim()).filter(Boolean);
+      saveState();
+      renderSessionTab();
+      closeModal('pomoAllowedModal');
+      showToast('Pomodoro allowed list updated');
+    }
+
+    function startPomodoro() {
+      const m = Math.max(5, parseInt(document.getElementById('pomoFocusInput').value, 10) || 25);
+      openOverlayTimer(`POMODORO · SESSION #${state.pomo.sessionNum}`, 'Focus Session Active', m * 60, `Allowed: ${state.pomo.allowApps.join(', ') || 'None'}`, !state.pomo.noPause);
+    }
+
+    function toggleProfile(id) {
+      const p = state.profiles.find(x => x.id === id);
+      if (!p) return;
+      if (isLocked() && p.on) return showToast('Locked until 10:00 PM Night Setup');
+      p.on = !p.on;
+      saveState();
+      renderSessionTab();
+    }
+
+    function openProfileModal(id) {
+      const p = id ? state.profiles.find(x => x.id === id) : null;
+      const locked = isLocked();
+      document.getElementById('profIdInput').value = p ? p.id : '';
+      document.getElementById('profileModalTitle').textContent = p ? (locked ? `Add Apps to ${p.name}` : `Edit ${p.name}`) : 'Add Time-Slot Profile';
+      document.getElementById('profNameInput').value = p ? p.name : '';
+      document.getElementById('profStartInput').value = p ? p.start : '10:00';
+      document.getElementById('profEndInput').value = p ? p.end : '14:00';
+      document.getElementById('profAppsInput').value = p ? p.apps.join(', ') : 'Instagram, YouTube';
+      document.getElementById('profNameInput').disabled = Boolean(p && locked);
+      document.getElementById('profStartInput').disabled = Boolean(p && locked);
+      document.getElementById('profEndInput').disabled = Boolean(p && locked);
+      openModal('profileModal');
+    }
+
+    function saveProfileModal() {
+      const id = document.getElementById('profIdInput').value;
+      const name = document.getElementById('profNameInput').value.trim() || 'Focus Block';
+      const start = document.getElementById('profStartInput').value || '10:00';
+      const end = document.getElementById('profEndInput').value || '14:00';
+      const apps = document.getElementById('profAppsInput').value.split(',').map(s => s.trim()).filter(Boolean);
+
+      if (id) {
+        const p = state.profiles.find(x => x.id === Number(id));
+        if (p) {
+          if (isLocked()) {
+            p.apps = Array.from(new Set([...p.apps, ...apps]));
+          } else {
+            Object.assign(p, { name, start, end, apps });
+          }
+        }
+      } else {
+        state.profiles.push({ id: Date.now(), name, start, end, apps, on: true });
+      }
+      saveState();
+      renderSessionTab();
+      closeModal('profileModal');
+      showToast('Profile saved');
+    }
+
+    function openWindowModal(id) {
+      if (isLocked()) return showToast('Locked until 10:00 PM Night Setup');
+      const w = id ? state.sessionWindows.find(x => x.id === id) : null;
+      document.getElementById('winIdInput').value = w ? w.id : '';
+      document.getElementById('winModalTitle').textContent = w ? 'Edit Session Window' : 'Add Session Window';
+      document.getElementById('winStartInput').value = w ? w.start : '14:00';
+      document.getElementById('winEndInput').value = w ? w.end : '14:15';
+      document.getElementById('winAppsInput').value = w ? w.allowApps.join(', ') : 'WhatsApp';
+      document.getElementById('winSitesInput').value = w ? w.allowSites.join(', ') : '';
+      document.getElementById('winNotifsInput').value = w ? w.allowNotifs.join(', ') : 'Calls';
+      openModal('windowModal');
+    }
+
+    function saveWindowModal() {
+      const id = document.getElementById('winIdInput').value;
+      const start = document.getElementById('winStartInput').value || '14:00';
+      const end = document.getElementById('winEndInput').value || '14:15';
+      const allowApps = document.getElementById('winAppsInput').value.split(',').map(s => s.trim()).filter(Boolean);
+      const allowSites = document.getElementById('winSitesInput').value.split(',').map(s => s.trim()).filter(Boolean);
+      const allowNotifs = document.getElementById('winNotifsInput').value.split(',').map(s => s.trim()).filter(Boolean);
+
+      if (id) {
+        const w = state.sessionWindows.find(x => x.id === Number(id));
+        if (w) Object.assign(w, { start, end, allowApps, allowSites, allowNotifs });
+      } else {
+        state.sessionWindows.push({ id: Date.now(), start, end, allowApps, allowSites, allowNotifs });
+      }
+      saveState();
+      renderSessionTab();
+      closeModal('windowModal');
+      showToast('Session window saved');
+    }
+
+    function deleteWindow(id) {
+      if (isLocked()) return showToast(LOCK_REMOVE_MSG);
+      state.sessionWindows = state.sessionWindows.filter(w => w.id !== id);
+      saveState();
+      renderSessionTab();
+      showToast('Session window removed');
+    }
+
+    function addBlockedItem() {
+      const val = document.getElementById('newBlockInput').value.trim().toLowerCase();
+      const type = document.getElementById('newBlockType').value;
+      if (!val) return;
+      if (type === 'site' && !state.blockedSites.includes(val)) state.blockedSites.push(val);
+      if (type === 'keyword' && !state.blockedKeywords.includes(val)) state.blockedKeywords.push(val);
+      document.getElementById('newBlockInput').value = '';
+      saveState();
+      renderSessionTab();
+      showToast(`Blocked ${type}: ${val}`);
+    }
+
+    function removeBlocked(type, i) {
+      if (isLocked()) return showToast(LOCK_REMOVE_MSG);
+      if (type === 'site') state.blockedSites.splice(i, 1);
+      else state.blockedKeywords.splice(i, 1);
+      saveState();
+      renderSessionTab();
+    }
+
+    function toggleAllowListOnly() {
+      if (isLocked() && state.allowListOnly) return showToast('Locked until 10:00 PM Night Setup');
+      state.allowListOnly = !state.allowListOnly;
+      saveState();
+      renderSessionTab();
+    }
+
+    function addAllowItem(type) {
+      if (isLocked()) return showToast('Locked until 10:00 PM Night Setup');
+      const inp = document.getElementById(type === 'app' ? 'allowAppInput' : 'allowSiteInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      if (type === 'app') state.allowApps.push(val);
+      else state.allowSites.push(val);
+      inp.value = '';
+      saveState();
+      renderSessionTab();
+    }
+
+    function removeAllowItem(type, i) {
+      if (isLocked()) return showToast(LOCK_REMOVE_MSG);
+      if (type === 'app') state.allowApps.splice(i, 1);
+      else state.allowSites.splice(i, 1);
+      saveState();
+      renderSessionTab();
+    }
+
+    function toggleBatching() {
+      if (isLocked() && state.batchingOn) return showToast('Locked until 10:00 PM Night Setup');
+      state.batchingOn = !state.batchingOn;
+      saveState();
+      renderSessionTab();
+    }
+
+    function updateBatchTime(v) {
+      if (isLocked()) return;
+      state.batchResumeTime = v || '19:00';
+      saveState();
+      renderInsightTab();
+      showToast(`Normal notifications resume after ${fmt12(state.batchResumeTime)}`);
+    }
+
+    function addUrgentApp() {
+      if (isLocked()) return showToast('Locked until 10:00 PM Night Setup');
+      const inp = document.getElementById('urgentAppInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      state.urgentApps.push(val);
+      inp.value = '';
+      saveState();
+      renderSessionTab();
+      renderInsightTab();
+    }
+
+    function removeUrgentApp(i) {
+      if (isLocked()) return showToast(LOCK_REMOVE_MSG);
+      state.urgentApps.splice(i, 1);
+      saveState();
+      renderSessionTab();
+      renderInsightTab();
+    }
+
+    /* =================================================================
+       10 SYSTEM PERMISSIONS MODAL
+       ================================================================= */
+    function renderSettingsModal() {
+      const locked = isLocked();
+      const list = [
+        { k: 'deviceAdmin', n: '1. Device Admin Lock', d: 'Uninstall Protection' },
+        { k: 'accessibility', n: '2. Accessibility Service', d: 'Short-Form & In-App Blocker' },
+        { k: 'usageAccess', n: '3. Usage Access', d: 'Automatic Screen Time' },
+        { k: 'displayOverApps', n: '4. Display Over Other Apps', d: 'Floating Timer & Pause Gate' },
+        { k: 'appInfoLock', n: '5. App Info & Force-Stop Lock', d: 'Prevents force-stop bypass' },
+        { k: 'notifListener', n: '6. Notification Listener Access', d: 'Notification Batching' },
+        { k: 'batteryExempt', n: '7. Battery Optimization Exemption', d: '24/7 reliable background blocking' },
+        { k: 'splitScreenBlock', n: '8. Split-Screen & Floating Window Blocker', d: 'Blocks multi-window bypass' },
+        { k: 'dateTimeLock', n: '9. Date & Time Settings Lock', d: 'Internal Monotonic Uptime Enforcement' },
+        { k: 'offlineControl', n: '10. Network / Offline Focus Control', d: 'Wi-Fi & Mobile Data Cut' }
+      ];
+      document.getElementById('permissionsList').innerHTML = list.map(p => `
+        <div class="row-between">
+          <div>
+            <div style="font-size:12.5px;font-weight:600;">${p.n}</div>
+            <div class="muted" style="font-size:10.5px;">${p.d}</div>
+          </div>
+          <div onclick="togglePermission('${p.k}')" class="toggle ${state.permissions[p.k] ? 'on' : ''} ${locked && state.permissions[p.k] ? 'locked' : ''}"></div>
+        </div>
+      `).join('');
+    }
+
+    function togglePermission(k) {
+      if (isLocked() && state.permissions[k]) {
+        showToast('Cannot revoke permission while locked');
+        return;
+      }
+      state.permissions[k] = !state.permissions[k];
+      saveState();
+      renderSettingsModal();
+    }
+
+    /* =================================================================
+       FULLSCREEN OVERLAY TIMERS & CHEAT-PROOF AUTO-RESUME PAUSE
+       ================================================================= */
+    function startFreezeReset() {
+      openOverlayTimer('FREEZE RESET', '5-Minute Freeze Reset', 300, 'Step away from the screen. Breathe calmly and let your nervous system reset.', true);
+    }
+
+    function openOverlayTimer(tag, title, seconds, sub, canClose) {
+      clearInterval(overlayTimer);
+      let rem = seconds;
+      document.getElementById('overlayTag').textContent = tag;
+      document.getElementById('overlayTitle').textContent = title;
+      document.getElementById('overlaySub').textContent = sub;
+      document.getElementById('overlayTimer').textContent = fmtMMSS(rem);
+      document.getElementById('overlayActions').innerHTML = canClose
+        ? `<button onclick="closeOverlay()" class="btn-outline w-full" style="padding:10px;">Close</button>`
+        : `<button onclick="closeOverlay(); openAutoResumePause();" class="btn-accent w-full mono" style="padding:10px;">⏸ Emergency Pause</button>`;
+      document.getElementById('fullscreenOverlay').classList.add('open');
+
+      overlayTimer = setInterval(() => {
+        rem--;
+        document.getElementById('overlayTimer').textContent = fmtMMSS(rem);
+        document.getElementById('overlayRing').style.transform = rem % 8 < 4 ? 'scale(1.08)' : 'scale(0.95)';
+        if (rem <= 0) {
+          closeOverlay();
+          showToast(`${title} completed`);
+        }
+      }, 1000);
+    }
+
+    function closeOverlay() {
+      clearInterval(overlayTimer);
+      document.getElementById('fullscreenOverlay').classList.remove('open');
+    }
+
+    function startBreathCycle() {
+      clearInterval(pauseBreathTimer);
+      const ring = document.getElementById('pauseBreathRing');
+      const cue = document.getElementById('pauseBreathCue');
+      let t = 0;
+      const step = () => {
+        const m = t % 12;
+        if (m < 4) { ring.style.transform = 'scale(1.1)'; cue.textContent = 'Inhale 4s · Hold 2s · Exhale 6s — INHALE'; }
+        else if (m < 6) { ring.style.transform = 'scale(1.1)'; cue.textContent = 'Inhale 4s · Hold 2s · Exhale 6s — HOLD'; }
+        else { ring.style.transform = 'scale(0.94)'; cue.textContent = 'Inhale 4s · Hold 2s · Exhale 6s — EXHALE'; }
+        t++;
+      };
+      step();
+      pauseBreathTimer = setInterval(step, 1000);
+    }
+
+    function openAutoResumePause() {
+      clearInterval(pauseWaitTimer);
+      const startPerf = performance.now();
+      const waitSec = 300; // 5 minutes
+      document.getElementById('pauseModalTitle').textContent = 'Step 1: 5-Minute Breathing Wait';
+      document.getElementById('pauseModalDesc').textContent = 'Monotonic uptime clock active. Complete the 5-minute breathing wait to unlock a 10-minute Greyscale pause.';
+      document.getElementById('pauseModalTimer').textContent = fmtMMSS(waitSec);
+      document.getElementById('pauseStep1Btns').classList.remove('hidden');
+      document.getElementById('pauseStep2Btns').classList.add('hidden');
+      openModal('autoResumeModal');
+      startBreathCycle();
+
+      pauseWaitTimer = setInterval(() => {
+        const rem = Math.max(0, waitSec - Math.floor((performance.now() - startPerf) / 1000));
+        document.getElementById('pauseModalTimer').textContent = fmtMMSS(rem);
+        if (rem <= 0) {
+          clearInterval(pauseWaitTimer);
+          startGreyscalePause10m();
+        }
+      }, 250);
+    }
+
+    function cancelAutoResume() {
+      clearInterval(pauseWaitTimer);
+      clearInterval(pauseBreathTimer);
+      closeModal('autoResumeModal');
+      showToast('Stayed locked');
+    }
+
+    function startGreyscalePause10m() {
+      const startPerf = performance.now();
+      const activeSec = 600; // 10 minutes
+      document.getElementById('appShell').classList.add('greyscale-pause');
+      document.getElementById('pauseBanner').classList.remove('hidden');
+      document.getElementById('pauseBannerTimer').textContent = fmtMMSS(activeSec);
+      document.getElementById('pauseModalTitle').textContent = 'Step 2: 10-Min Greyscale Pause';
+      document.getElementById('pauseModalDesc').textContent = 'Full Greyscale Mode active. Lock auto-resumes at 00:00.';
+      document.getElementById('pauseStep1Btns').classList.add('hidden');
+      document.getElementById('pauseStep2Btns').classList.remove('hidden');
+
+      clearInterval(pauseActiveTimer);
+      pauseActiveTimer = setInterval(() => {
+        const rem = Math.max(0, activeSec - Math.floor((performance.now() - startPerf) / 1000));
+        document.getElementById('pauseModalTimer').textContent = fmtMMSS(rem);
+        document.getElementById('pauseBannerTimer').textContent = fmtMMSS(rem);
+        if (rem <= 0) endAutoResumeEarly();
+      }, 250);
+    }
+
+    function endAutoResumeEarly() {
+      clearInterval(pauseActiveTimer);
+      clearInterval(pauseBreathTimer);
+      document.getElementById('appShell').classList.remove('greyscale-pause');
+      document.getElementById('pauseBanner').classList.add('hidden');
+      closeModal('autoResumeModal');
+      showToast('Shield auto-resumed');
+    }
+
+    /* =================================================================
+       SWIPE GESTURE (INSIGHT WEEKLY) & DRAGGABLE FLOATING PILL
+       ================================================================= */
+    (function initSwipe() {
+      const card = document.getElementById('insightSwipeCard');
+      let startX = 0;
+      card.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+      card.addEventListener('touchend', e => {
+        if (insightMode !== 'weekly') return;
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 45) shiftWeek(dx > 0 ? 1 : -1);
+      }, { passive: true });
+    })();
+
+    (function initDrag() {
+      const pill = document.getElementById('floatingTimerPill');
+      let drag = false, ox = 0, oy = 0;
+      const down = (x, y) => { drag = true; const r = pill.getBoundingClientRect(); ox = x - r.left; oy = y - r.top; };
+      const move = (x, y) => {
+        if (!drag) return;
+        pill.style.left = `${Math.max(8, Math.min(window.innerWidth - pill.offsetWidth - 8, x - ox))}px`;
+        pill.style.top = `${Math.max(8, Math.min(window.innerHeight - pill.offsetHeight - 8, y - oy))}px`;
+        pill.style.right = 'auto';
+      };
+      const up = () => { drag = false; };
+      pill.addEventListener('mousedown', e => down(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+      window.addEventListener('mouseup', up);
+      pill.addEventListener('touchstart', e => down(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      window.addEventListener('touchmove', e => { if (drag) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      window.addEventListener('touchend', up);
+    })();
+
+    /* =================================================================
+       INIT
+       ================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      setInterval(updateLiveClocks, 1000);
+    });
+  </script>
+</body>
+</html>
+```
